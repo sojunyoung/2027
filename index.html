@@ -68,7 +68,7 @@
       <div class="flex items-center gap-2">
         <input type="text" id="lookup-name" placeholder="성명" class="border border-gray-300 rounded px-2.5 py-1 text-xs w-24" />
         <input type="text" id="lookup-subject" placeholder="교과" class="border border-gray-300 rounded px-2.5 py-1 text-xs w-24" />
-        <button onclick="loadExistingSubmission()" class="bg-gray-800 hover:bg-gray-900 text-white text-xs font-medium px-3 py-1.5 rounded">
+        <button id="lookup-btn" onclick="loadExistingSubmission()" class="bg-gray-800 hover:bg-gray-900 text-white text-xs font-medium px-3 py-1.5 rounded">
           기존 내역 불러오기
         </button>
       </div>
@@ -246,7 +246,7 @@
 
       <!-- 제출 버튼 -->
       <div class="mt-8 pt-4 border-t border-gray-200 flex justify-center gap-3 no-print">
-        <button type="submit" class="bg-blue-700 hover:bg-blue-800 text-white font-semibold px-8 py-2.5 rounded-lg shadow">
+        <button type="submit" id="submit-btn" class="bg-blue-700 hover:bg-blue-800 text-white font-semibold px-8 py-2.5 rounded-lg shadow">
           희망원 제출하기
         </button>
         <button type="button" onclick="window.print()" class="bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 font-medium px-5 py-2.5 rounded-lg">
@@ -261,7 +261,7 @@
     <!-- 로그인 패널 -->
     <div id="admin-login-box" class="max-w-md mx-auto bg-white border border-gray-200 rounded-xl p-6 shadow-sm text-center mt-12">
       <h2 class="text-lg font-bold mb-1">취합자 관리자 인증</h2>
-      <p class="text-xs text-gray-500 mb-4">초기 비밀번호는 <strong>1234</strong>입니다.</p>
+      <p class="text-xs text-gray-500 mb-4">관리자 비밀번호를 입력해 주세요.</p>
       <div class="flex gap-2 justify-center">
         <input type="password" id="admin-pw" placeholder="비밀번호 입력" onkeydown="if(event.key==='Enter') checkAdminLogin()" class="border border-gray-300 rounded-lg px-3 py-2 text-sm w-44" />
         <button onclick="checkAdminLogin()" class="bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold px-4 py-2 rounded-lg">확인</button>
@@ -274,17 +274,20 @@
       <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 class="text-lg font-bold text-gray-900">2027학년도 업무분장 희망원 취합 현황</h2>
-          <p class="text-xs text-gray-500">총 제출 인원: <strong id="total-count" class="text-blue-700 text-sm">0</strong>명</p>
+          <p class="text-xs text-gray-500">
+            총 제출 인원: <strong id="total-count" class="text-blue-700 text-sm">0</strong>명
+            <span id="sync-status" class="ml-2 text-emerald-600 font-medium"></span>
+          </p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <button onclick="fetchFromSheet()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg">
+            새로고침(시트 동기화)
+          </button>
           <button onclick="exportAllCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg">
             전체 명단 엑셀(CSV) 다운로드
           </button>
           <button onclick="exportDeptCSV()" class="bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg">
             부서별 집계표 CSV 다운로드
-          </button>
-          <button onclick="resetSampleData()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-medium px-3 py-2 rounded-lg border border-gray-300">
-            샘플 초기화
           </button>
         </div>
       </div>
@@ -335,6 +338,10 @@
   </section>
 
   <script>
+    // 연결된 신백현중학교 구글 스프레드시트 Apps Script URL
+    const SCRIPT_URL = 'https://script.google.com/a/macros/shinbaekhyun.ms.kr/s/AKfycbww7yvfXDRIKgm95tCTUN9D6iATRPA54zztjBgV172tp84-9jMTWQ663r1ttJ6mgpJ7/exec';
+    const ADMIN_PASSWORD = '1234'; // 필요 시 원하는 비밀번호로 변경
+
     const DEPT_MAP = {
       '1': '① 자유학기부(1학년부)',
       '2': '② 예체능부(2학년부)',
@@ -346,47 +353,7 @@
       '8': '⑧ 교육정보부·교육연구부'
     };
 
-    const STORAGE_KEY = 'sbh_2027_hope_records';
-
-    // 초기 샘플 데이터 세팅
-    function initStorage() {
-      if (!localStorage.getItem(STORAGE_KEY)) {
-        const samples = [
-          {
-            submittedAt: '2026-02-12 14:10', name: '김민수', subject: '국어', appointDate: '2023-03-01',
-            careerY: '12', careerM: '6', age: '38',
-            c23Head: '', c24Head: '', c25Head: '4',
-            c23Homeroom: '1', c24Homeroom: '2', c25Homeroom: '',
-            c23Dept: '1', c24Dept: '2', c25Dept: '4',
-            h1Head: '4', h2Head: '6', h3Head: '',
-            h1Homeroom: '', h2Homeroom: '3', h3Homeroom: '',
-            h1Dept: '4', h2Dept: '6', h3Dept: '1',
-            note: '교무지원부 업무 연속성 희망합니다.', day: '12', signData: ''
-          },
-          {
-            submittedAt: '2026-02-13 09:30', name: '이지은', subject: '수학', appointDate: '2024-03-01',
-            careerY: '7', careerM: '0', age: '31',
-            c23Head: '', c24Head: '', c25Head: '',
-            c23Homeroom: '2', c24Homeroom: '1', c25Homeroom: '2',
-            c23Dept: '2', c24Dept: '1', c25Dept: '2',
-            h1Head: '', h2Head: '', h3Head: '',
-            h1Homeroom: '3', h2Homeroom: '2', h3Homeroom: '',
-            h1Dept: '3', h2Dept: '2', h3Dept: '6',
-            note: '교과 협의 완료(3학년 담임 희망)', day: '13', signData: ''
-          }
-        ];
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(samples));
-      }
-    }
-
-    function getRecords() {
-      initStorage();
-      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-    }
-
-    function saveRecords(list) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-    }
+    let cachedRecords = [];
 
     // 탭 전환
     function switchTab(tab) {
@@ -398,7 +365,9 @@
       document.getElementById('tab-admin-btn').className = tab === 'admin'
         ? 'px-3.5 py-1.5 rounded-md text-sm font-semibold bg-blue-600 text-white shadow-sm'
         : 'px-3.5 py-1.5 rounded-md text-sm font-semibold text-gray-700 hover:bg-gray-100 border border-gray-300';
-      if (tab === 'admin') renderAdmin();
+      if (tab === 'admin' && !document.getElementById('admin-dashboard').classList.contains('hidden')) {
+        fetchFromSheet();
+      }
     }
 
     // 부서 선택 실시간 안내 및 중복 체크
@@ -451,58 +420,130 @@
       hasSigned = false;
     }
 
-    // 제출 처리
-    function handleSubmit(e) {
+    // 구글 스프레드시트로 데이터 전송(제출)
+    async function handleSubmit(e) {
       e.preventDefault();
-      const record = {
-        submittedAt: new Date().toLocaleString('ko-KR'),
-        name: document.getElementById('f-name').value.trim(),
-        subject: document.getElementById('f-subject').value.trim(),
-        appointDate: document.getElementById('f-appoint').value,
-        careerY: document.getElementById('f-career-y').value,
-        careerM: document.getElementById('f-career-m').value,
-        age: document.getElementById('f-age').value,
-        c23Head: document.getElementById('c23-head').value,
-        c24Head: document.getElementById('c24-head').value,
-        c25Head: document.getElementById('c25-head').value,
-        c23Homeroom: document.getElementById('c23-homeroom').value,
-        c24Homeroom: document.getElementById('c24-homeroom').value,
-        c25Homeroom: document.getElementById('c25-homeroom').value,
-        c23Dept: document.getElementById('c23-dept').value,
-        c24Dept: document.getElementById('c24-dept').value,
-        c25Dept: document.getElementById('c25-dept').value,
-        h1Head: document.getElementById('h1-head').value,
-        h2Head: document.getElementById('h2-head').value,
-        h3Head: document.getElementById('h3-head').value,
-        h1Homeroom: document.getElementById('h1-homeroom').value,
-        h2Homeroom: document.getElementById('h2-homeroom').value,
-        h3Homeroom: document.getElementById('h3-homeroom').value,
-        h1Dept: document.getElementById('h1-dept').value,
-        h2Dept: document.getElementById('h2-dept').value,
-        h3Dept: document.getElementById('h3-dept').value,
-        note: document.getElementById('f-note').value.trim(),
-        day: document.getElementById('f-day').value,
-        signData: hasSigned ? canvas.toDataURL() : ''
+      const btn = document.getElementById('submit-btn');
+      btn.disabled = true;
+      btn.textContent = '제출 중...';
+
+      const payload = {
+        '제출일시': new Date().toLocaleString('ko-KR'),
+        '성명': document.getElementById('f-name').value.trim(),
+        '교과': document.getElementById('f-subject').value.trim(),
+        '본교발령일': document.getElementById('f-appoint').value,
+        '총경력년': document.getElementById('f-career-y').value,
+        '총경력개월': document.getElementById('f-career-m').value,
+        '만연령': document.getElementById('f-age').value,
+        '경력2023_부장': document.getElementById('c23-head').value,
+        '경력2024_부장': document.getElementById('c24-head').value,
+        '경력2025_부장': document.getElementById('c25-head').value,
+        '경력2023_담임': document.getElementById('c23-homeroom').value,
+        '경력2024_담임': document.getElementById('c24-homeroom').value,
+        '경력2025_담임': document.getElementById('c25-homeroom').value,
+        '경력2023_부서': document.getElementById('c23-dept').value,
+        '경력2024_부서': document.getElementById('c24-dept').value,
+        '경력2025_부서': document.getElementById('c25-dept').value,
+        '희망1_부장': document.getElementById('h1-head').value,
+        '희망2_부장': document.getElementById('h2-head').value,
+        '희망3_부장': document.getElementById('h3-head').value,
+        '희망1_담임': document.getElementById('h1-homeroom').value,
+        '희망2_담임': document.getElementById('h2-homeroom').value,
+        '희망3_담임': document.getElementById('h3-homeroom').value,
+        '희망1_부서': document.getElementById('h1-dept').value,
+        '희망2_부서': document.getElementById('h2-dept').value,
+        '희망3_부서': document.getElementById('h3-dept').value,
+        '특기사항': document.getElementById('f-note').value.trim(),
+        '서명데이터': hasSigned ? canvas.toDataURL('image/png', 0.6) : ''
       };
 
-      const records = getRecords();
-      const idx = records.findIndex(r => r.name === record.name && r.subject === record.subject);
-      if (idx >= 0) {
-        records[idx] = record;
-        alert(`${record.name}(${record.subject}) 선생님의 희망원이 수정 제출되었습니다.`);
-      } else {
-        records.push(record);
-        alert(`${record.name}(${record.subject}) 선생님의 2027학년도 업무분장 희망원이 제출되었습니다.`);
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+        if (result.status === 'success') {
+          alert(result.updated
+            ? `${payload['성명']}(${payload['교과']}) 선생님의 희망원이 수정 반영되었습니다.`
+            : `${payload['성명']}(${payload['교과']}) 선생님의 2027학년도 업무분장 희망원이 정상 제출되었습니다.`);
+        } else {
+          throw new Error('응답 오류');
+        }
+      } catch (err) {
+        alert('제출 중 연결 오류가 발생했습니다. 학교 구글 계정(@shinbaekhyun.ms.kr) 로그인 상태 또는 웹 앱 배포 권한을 확인해 주세요.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '희망원 제출하기';
       }
-      saveRecords(records);
+    }
+
+    // 시트 행 객체를 내부 형식으로 변환
+    function normalizeRow(row) {
+      return {
+        submittedAt: String(row['제출일시'] || ''),
+        name: String(row['성명'] || ''),
+        subject: String(row['교과'] || ''),
+        appointDate: String(row['본교발령일'] || '').slice(0, 10),
+        careerY: String(row['총경력년'] || ''),
+        careerM: String(row['총경력개월'] || ''),
+        age: String(row['만연령'] || ''),
+        c23Head: String(row['경력2023_부장'] || ''),
+        c24Head: String(row['경력2024_부장'] || ''),
+        c25Head: String(row['경력2025_부장'] || ''),
+        c23Homeroom: String(row['경력2023_담임'] || ''),
+        c24Homeroom: String(row['경력2024_담임'] || ''),
+        c25Homeroom: String(row['경력2025_담임'] || ''),
+        c23Dept: String(row['경력2023_부서'] || ''),
+        c24Dept: String(row['경력2024_부서'] || ''),
+        c25Dept: String(row['경력2025_부서'] || ''),
+        h1Head: String(row['희망1_부장'] || ''),
+        h2Head: String(row['희망2_부장'] || ''),
+        h3Head: String(row['희망3_부장'] || ''),
+        h1Homeroom: String(row['희망1_담임'] || ''),
+        h2Homeroom: String(row['희망2_담임'] || ''),
+        h3Homeroom: String(row['희망3_담임'] || ''),
+        h1Dept: String(row['희망1_부서'] || ''),
+        h2Dept: String(row['희망2_부서'] || ''),
+        h3Dept: String(row['희망3_부서'] || ''),
+        note: String(row['특기사항'] || ''),
+        signData: String(row['서명데이터'] || '')
+      };
+    }
+
+    // 구글 시트에서 전체 데이터 불러오기
+    async function fetchFromSheet() {
+      const statusEl = document.getElementById('sync-status');
+      if (statusEl) statusEl.textContent = '시트 데이터 불러오는 중...';
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const raw = await res.json();
+        cachedRecords = raw.map(normalizeRow);
+        if (statusEl) statusEl.textContent = `동기화 완료 (${new Date().toLocaleTimeString('ko-KR')})`;
+        renderAdmin();
+        return cachedRecords;
+      } catch (err) {
+        if (statusEl) statusEl.textContent = '동기화 실패 (권한 확인 필요)';
+        return [];
+      }
     }
 
     // 기존 내역 불러오기
-    function loadExistingSubmission() {
+    async function loadExistingSubmission() {
       const name = document.getElementById('lookup-name').value.trim();
       const subject = document.getElementById('lookup-subject').value.trim();
       if (!name || !subject) return alert('성명과 교과를 모두 입력해 주세요.');
-      const found = getRecords().find(r => r.name === name && r.subject === subject);
+
+      const btn = document.getElementById('lookup-btn');
+      btn.textContent = '조회 중...';
+      btn.disabled = true;
+
+      const list = await fetchFromSheet();
+      btn.textContent = '기존 내역 불러오기';
+      btn.disabled = false;
+
+      const found = list.find(r => r.name === name && r.subject === subject);
       if (!found) return alert('일치하는 제출 내역이 없습니다.');
       fillForm(found);
       alert('기존 제출 내역을 불러왔습니다. 수정 후 다시 제출해 주세요.');
@@ -535,7 +576,6 @@
       document.getElementById('h2-dept').value = r.h2Dept || '';
       document.getElementById('h3-dept').value = r.h3Dept || '';
       document.getElementById('f-note').value = r.note || '';
-      document.getElementById('f-day').value = r.day || '15';
       clearSignature();
       if (r.signData) {
         const img = new Image();
@@ -547,17 +587,17 @@
 
     // 관리자 인증 및 렌더링
     function checkAdminLogin() {
-      if (document.getElementById('admin-pw').value === '1234') {
+      if (document.getElementById('admin-pw').value === ADMIN_PASSWORD) {
         document.getElementById('admin-login-box').classList.add('hidden');
         document.getElementById('admin-dashboard').classList.remove('hidden');
-        renderAdmin();
+        fetchFromSheet();
       } else {
         alert('비밀번호가 올바르지 않습니다.');
       }
     }
 
     function renderAdmin() {
-      const records = getRecords();
+      const records = cachedRecords;
       document.getElementById('total-count').textContent = records.length;
 
       // 부서별 집계
@@ -588,7 +628,7 @@
       });
 
       const tbody = document.getElementById('admin-tbody');
-      tbody.innerHTML = filtered.map((r, i) => `
+      tbody.innerHTML = filtered.map(r => `
         <tr class="hover:bg-blue-50/40">
           <td class="p-2 font-semibold">${r.name}</td>
           <td class="p-2">${r.subject}</td>
@@ -598,32 +638,19 @@
           <td class="p-2">${[r.h1Homeroom, r.h2Homeroom, r.h3Homeroom].map(v => v ? v+'학년' : '-').join(' / ')}</td>
           <td class="p-2 font-medium text-blue-800">${[r.h1Dept, r.h2Dept, r.h3Dept].map(v => v ? v+'부' : '-').join(' / ')}</td>
           <td class="p-2 max-w-[200px] truncate" title="${r.note}">${r.note || '-'}</td>
-          <td class="p-2 text-center space-x-1">
+          <td class="p-2 text-center">
             <button onclick="printRecord('${r.name}','${r.subject}')" class="px-2 py-1 bg-gray-800 text-white rounded text-[11px]">양식인쇄</button>
-            <button onclick="deleteRecord('${r.name}','${r.subject}')" class="px-2 py-1 bg-red-50 text-red-600 border border-red-200 rounded text-[11px]">삭제</button>
           </td>
         </tr>
       `).join('');
     }
 
     function printRecord(name, subject) {
-      const found = getRecords().find(r => r.name === name && r.subject === subject);
+      const found = cachedRecords.find(r => r.name === name && r.subject === subject);
       if (!found) return;
       fillForm(found);
       switchTab('form');
       setTimeout(() => window.print(), 200);
-    }
-
-    function deleteRecord(name, subject) {
-      if (!confirm(`${name}(${subject}) 선생님의 제출 내역을 삭제하시겠습니까?`)) return;
-      saveRecords(getRecords().filter(r => !(r.name === name && r.subject === subject)));
-      renderAdmin();
-    }
-
-    function resetSampleData() {
-      if (!confirm('샘플 데이터로 초기화하시겠습니까?')) return;
-      localStorage.removeItem(STORAGE_KEY);
-      renderAdmin();
     }
 
     // CSV 다운로드
@@ -637,7 +664,7 @@
     }
 
     function exportAllCSV() {
-      const records = getRecords();
+      const records = cachedRecords;
       const header = ['성명','교과','본교발령일','총경력(년)','총경력(개월)','만연령','2023부장','2024부장','2025부장','2023담임','2024담임','2025담임','2023부서','2024부서','2025부서','1희망부장','2희망부장','3희망부장','1희망담임','2희망담임','3희망담임','1희망부서','2희망부서','3희망부서','특기사항','제출일시'];
       const body = records.map(r => [
         r.name, r.subject, r.appointDate, r.careerY, r.careerM, r.age,
@@ -650,7 +677,7 @@
     }
 
     function exportDeptCSV() {
-      const records = getRecords();
+      const records = cachedRecords;
       const header = ['부서번호','부서명','1지망인원','1지망명단','2지망인원','2지망명단','3지망인원','3지망명단'];
       const body = Object.entries(DEPT_MAP).map(([num, label]) => {
         const w1 = records.filter(r => r.h1Dept === num).map(r => `${r.name}(${r.subject})`);
@@ -660,8 +687,6 @@
       });
       downloadCSV('신백현중_2027_업무분장_부서별집계.csv', [header, ...body]);
     }
-
-    initStorage();
   </script>
 </body>
 </html>
