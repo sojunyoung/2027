@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>신백현중학교 2027학년도 업무분장 희망원</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@600;700&display=swap');
+    body { font-family: 'Noto Sans KR', sans-serif; background-color: #f3f4f6; color: #111827; }
+    .doc-title { font-family: 'Noto Serif KR', serif; }
+    .official-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .official-table th, .official-table td {
+      border: 1px solid #1f2937;
+      padding: 6px 8px;
+      font-size: 13px;
+      vertical-align: middle;
+      word-break: keep-all;
+    }
+    .official-table th { background-color: #f8fafc; font-weight: 600; text-align: center; }
+    .inline-input {
+      border: none;
+      border-bottom: 1px solid #9ca3af;
+      background: #f9fafb;
+      padding: 2px 4px;
+      text-align: center;
+      font-size: 13px;
+      outline: none;
+      transition: all 0.15s;
+    }
+    .inline-input:focus { border-bottom-color: #2563eb; background: #eff6ff; }
+    @media print {
+      body { background: #fff !important; }
+      .no-print { display: none !important; }
+      .print-area { box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important; width: 100% !important; max-width: 100% !important; }
+      .inline-input { border-bottom: none !important; background: transparent !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- 상단 네비게이션 -->
+  <header class="bg-white border-b border-gray-200 sticky top-0 z-30 no-print">
+    <div class="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <span class="w-2.5 h-6 bg-blue-700 rounded-sm inline-block"></span>
+        <span class="font-bold text-lg text-gray-900 tracking-tight">신백현중학교</span>
+        <span class="text-xs bg-blue-50 text-blue-700 font-semibold px-2 py-0.5 rounded border border-blue-200">2027학년도 업무분장</span>
+      </div>
+      <nav class="flex items-center gap-2">
+        <button id="tab-form-btn" onclick="switchTab('form')" class="px-3.5 py-1.5 rounded-md text-sm font-semibold bg-blue-600 text-white shadow-sm">
+          희망원 작성·제출
+        </button>
+        <button id="tab-admin-btn" onclick="switchTab('admin')" class="px-3.5 py-1.5 rounded-md text-sm font-semibold text-gray-700 hover:bg-gray-100 border border-gray-300">
+          취합자 관리
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 1. 작성자 화면 -->
+  <main id="view-form" class="max-w-4xl mx-auto my-6 px-4">
+    <!-- 기존 내역 불러오기 바 -->
+    <div class="bg-white border border-gray-200 rounded-lg p-3.5 mb-4 flex flex-wrap items-center justify-between gap-3 shadow-sm no-print">
+      <div class="text-xs text-gray-600">
+        <strong class="text-gray-800">이미 제출하셨나요?</strong> 성명과 교과를 입력하면 기존 제출 내역을 불러와 수정할 수 있습니다.
+      </div>
+      <div class="flex items-center gap-2">
+        <input type="text" id="lookup-name" placeholder="성명" class="border border-gray-300 rounded px-2.5 py-1 text-xs w-24" />
+        <input type="text" id="lookup-subject" placeholder="교과" class="border border-gray-300 rounded px-2.5 py-1 text-xs w-24" />
+        <button onclick="loadExistingSubmission()" class="bg-gray-800 hover:bg-gray-900 text-white text-xs font-medium px-3 py-1.5 rounded">
+          기존 내역 불러오기
+        </button>
+      </div>
+    </div>
+
+    <!-- 공문서 서식 본문 -->
+    <form id="hope-form" onsubmit="handleSubmit(event)" class="bg-white border border-gray-300 shadow-md p-6 md:p-10 print-area">
+      <h1 class="doc-title text-2xl md:text-3xl font-bold text-center tracking-widest border-b-2 border-gray-900 pb-3 mb-5">
+        2027학년도 업무분장 희망원
+      </h1>
+
+      <!-- 1. 인적사항 -->
+      <div class="font-bold text-sm mb-1.5">1. 인적사항</div>
+      <table class="official-table mb-5">
+        <colgroup>
+          <col style="width: 11%;" /><col style="width: 16%;" />
+          <col style="width: 11%;" /><col style="width: 16%;" />
+          <col style="width: 14%;" /><col style="width: 32%;" />
+        </colgroup>
+        <tr>
+          <th>성명</th>
+          <td><input type="text" id="f-name" required class="inline-input w-full font-semibold" placeholder="홍길동" /></td>
+          <th>교과</th>
+          <td><input type="text" id="f-subject" required class="inline-input w-full" placeholder="예: 국어" /></td>
+          <th>본교 발령일</th>
+          <td><input type="date" id="f-appoint" required class="inline-input w-full" /></td>
+        </tr>
+        <tr>
+          <th colspan="2">총경력 (2027.2.28. 기준)</th>
+          <td colspan="2" class="text-center">
+            <input type="number" id="f-career-y" min="0" max="45" required class="inline-input w-12" /> 년
+            <input type="number" id="f-career-m" min="0" max="11" required class="inline-input w-12" /> 개월
+          </td>
+          <th>만연령</th>
+          <td class="text-center">
+            만 ( <input type="number" id="f-age" min="20" max="70" required class="inline-input w-12" /> ) 세
+          </td>
+        </tr>
+      </table>
+
+      <!-- 2. 부서 조직 -->
+      <div class="font-bold text-sm mb-1.5">2. 부서 조직</div>
+      <table class="official-table mb-5">
+        <colgroup>
+          <col style="width: 18%;" /><col style="width: 82%;" />
+        </colgroup>
+        <tr>
+          <th rowspan="3">부서명<br><span class="text-xs font-normal text-gray-600">(예정)</span></th>
+          <td>① 자유학기부 (1학년부 / 4개 학급)</td>
+        </tr>
+        <tr>
+          <td>② 예체능부 (2학년부 / 5개 학급)</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="mb-1">③ 진로교육부 (3학년부 / 4개 학급)</div>
+            <div class="leading-relaxed">
+              ④ 교무지원부 &nbsp; ⑤ 학생생활인권안전부 &nbsp; ⑥ 교육과정부 &nbsp; ⑦ 미래교육부 &nbsp; ⑧ 교육정보부·교육연구부
+            </div>
+          </td>
+        </tr>
+      </table>
+
+      <!-- 3. 경력 및 희망 업무 -->
+      <div class="flex flex-wrap justify-between items-end mb-1.5 gap-2">
+        <span class="font-bold text-sm">3. 최근 3개년 경력 및 희망 업무</span>
+        <span class="text-xs text-gray-600">※ 위 부서명에 해당하는 번호(①~⑧)로 기입함</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-5">
+        <!-- 좌측: 경력 -->
+        <table class="official-table">
+          <thead>
+            <tr>
+              <th colspan="4" class="bg-gray-100">경 력</th>
+            </tr>
+            <tr>
+              <th style="width:25%;">구분</th>
+              <th style="width:25%;">2023학년도</th>
+              <th style="width:25%;">2024학년도</th>
+              <th style="width:25%;">2025학년도</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>보직교사</th>
+              <td class="text-center">(<input type="text" id="c23-head" class="inline-input w-9" placeholder="번호" />)부장</td>
+              <td class="text-center">(<input type="text" id="c24-head" class="inline-input w-9" placeholder="번호" />)부장</td>
+              <td class="text-center">(<input type="text" id="c25-head" class="inline-input w-9" placeholder="번호" />)부장</td>
+            </tr>
+            <tr>
+              <th>담임교사</th>
+              <td class="text-center">(<input type="text" id="c23-homeroom" class="inline-input w-9" placeholder="학년" />)학년</td>
+              <td class="text-center">(<input type="text" id="c24-homeroom" class="inline-input w-9" placeholder="학년" />)학년</td>
+              <td class="text-center">(<input type="text" id="c25-homeroom" class="inline-input w-9" placeholder="학년" />)학년</td>
+            </tr>
+            <tr>
+              <th>담당 업무</th>
+              <td class="text-center">(<input type="text" id="c23-dept" class="inline-input w-9" placeholder="번호" />)부</td>
+              <td class="text-center">(<input type="text" id="c24-dept" class="inline-input w-9" placeholder="번호" />)부</td>
+              <td class="text-center">(<input type="text" id="c25-dept" class="inline-input w-9" placeholder="번호" />)부</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- 우측: 희망 업무 -->
+        <table class="official-table">
+          <thead>
+            <tr>
+              <th colspan="4" class="bg-blue-50 text-blue-950">희 망 업 무</th>
+            </tr>
+            <tr>
+              <th style="width:25%;">구분</th>
+              <th style="width:25%;">제1희망</th>
+              <th style="width:25%;">제2희망</th>
+              <th style="width:25%;">제3희망</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>보직교사</th>
+              <td class="text-center">(<select id="h1-head" class="inline-input w-12"><option value="">-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>)부장</td>
+              <td class="text-center">(<select id="h2-head" class="inline-input w-12"><option value="">-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>)부장</td>
+              <td class="text-center">(<select id="h3-head" class="inline-input w-12"><option value="">-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>)부장</td>
+            </tr>
+            <tr>
+              <th>담임교사<br><span class="text-[10px] font-normal text-gray-500">※교과별 사전 협의 필요</span></th>
+              <td class="text-center">(<select id="h1-homeroom" class="inline-input w-12"><option value="">-</option><option>1</option><option>2</option><option>3</option></select>)학년</td>
+              <td class="text-center">(<select id="h2-homeroom" class="inline-input w-12"><option value="">-</option><option>1</option><option>2</option><option>3</option></select>)학년</td>
+              <td class="text-center">(<select id="h3-homeroom" class="inline-input w-12"><option value="">-</option><option>1</option><option>2</option><option>3</option></select>)학년</td>
+            </tr>
+            <tr>
+              <th>희망 부서</th>
+              <td class="text-center">(<select id="h1-dept" required class="inline-input w-12 font-semibold"><option value="">선택</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>)부</td>
+              <td class="text-center">(<select id="h2-dept" required class="inline-input w-12 font-semibold"><option value="">선택</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>)부</td>
+              <td class="text-center">(<select id="h3-dept" required class="inline-input w-12 font-semibold"><option value="">선택</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>)부</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 부서 번호 안내 배지 -->
+      <div id="dept-preview" class="bg-blue-50/70 border border-blue-200 rounded px-3 py-2 text-xs text-blue-900 mb-5">
+        선택된 희망 부서: <span id="dept-preview-text" class="font-semibold">제1~3희망 부서 번호를 선택해 주세요.</span>
+      </div>
+
+      <!-- 특기사항 -->
+      <div class="mb-6">
+        <label for="f-note" class="block text-sm font-semibold mb-1.5">※ 특별히 반영해야 할 사항이 있다면 적어주셔요.</label>
+        <textarea id="f-note" rows="3" class="w-full border border-gray-800 p-2.5 text-sm focus:outline-none focus:bg-blue-50/30" placeholder="육아시간, 대학원 수강, 건강상 사유, 교과 협의 내용 등 반영이 필요한 사항을 자유롭게 기재해 주세요."></textarea>
+      </div>
+
+      <!-- 하단 서약 및 서명 -->
+      <div class="text-center space-y-4 pt-2">
+        <p class="text-base font-medium">위와 같이 업무분장을 희망합니다.</p>
+        <p class="text-sm">
+          2026년 2월 &nbsp;
+          <input type="number" id="f-day" min="1" max="28" value="15" class="inline-input w-10" /> 일
+        </p>
+
+        <div class="flex flex-col sm:flex-row items-center justify-end gap-3 pr-2">
+          <div class="text-sm font-semibold">
+            성명 : <span id="sign-name-display" class="inline-block min-w-[70px] border-b border-gray-700 text-center"></span> (인 또는 사인)
+          </div>
+          <div class="flex flex-col items-center">
+            <canvas id="sign-pad" width="180" height="64" class="border border-gray-400 bg-gray-50 rounded cursor-crosshair touch-none"></canvas>
+            <button type="button" onclick="clearSignature()" class="text-[11px] text-gray-500 hover:text-gray-800 mt-1 no-print">서명 지우기</button>
+          </div>
+        </div>
+
+        <div class="doc-title text-xl font-bold tracking-wider pt-4 text-center">
+          신백현중학교장 귀하
+        </div>
+      </div>
+
+      <!-- 제출 버튼 -->
+      <div class="mt-8 pt-4 border-t border-gray-200 flex justify-center gap-3 no-print">
+        <button type="submit" class="bg-blue-700 hover:bg-blue-800 text-white font-semibold px-8 py-2.5 rounded-lg shadow">
+          희망원 제출하기
+        </button>
+        <button type="button" onclick="window.print()" class="bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 font-medium px-5 py-2.5 rounded-lg">
+          현재 화면 인쇄
+        </button>
+      </div>
+    </form>
+  </main>
+
+  <!-- 2. 취합자 관리 화면 -->
+  <section id="view-admin" class="hidden max-w-6xl mx-auto my-6 px-4">
+    <!-- 로그인 패널 -->
+    <div id="admin-login-box" class="max-w-md mx-auto bg-white border border-gray-200 rounded-xl p-6 shadow-sm text-center mt-12">
+      <h2 class="text-lg font-bold mb-1">취합자 관리자 인증</h2>
+      <p class="text-xs text-gray-500 mb-4">초기 비밀번호는 <strong>1234</strong>입니다.</p>
+      <div class="flex gap-2 justify-center">
+        <input type="password" id="admin-pw" placeholder="비밀번호 입력" onkeydown="if(event.key==='Enter') checkAdminLogin()" class="border border-gray-300 rounded-lg px-3 py-2 text-sm w-44" />
+        <button onclick="checkAdminLogin()" class="bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold px-4 py-2 rounded-lg">확인</button>
+      </div>
+    </div>
+
+    <!-- 관리자 대시보드 -->
+    <div id="admin-dashboard" class="hidden space-y-6">
+      <!-- 상단 요약 및 도구 -->
+      <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-bold text-gray-900">2027학년도 업무분장 희망원 취합 현황</h2>
+          <p class="text-xs text-gray-500">총 제출 인원: <strong id="total-count" class="text-blue-700 text-sm">0</strong>명</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="exportAllCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg">
+            전체 명단 엑셀(CSV) 다운로드
+          </button>
+          <button onclick="exportDeptCSV()" class="bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg">
+            부서별 집계표 CSV 다운로드
+          </button>
+          <button onclick="resetSampleData()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-medium px-3 py-2 rounded-lg border border-gray-300">
+            샘플 초기화
+          </button>
+        </div>
+      </div>
+
+      <!-- 부서별(①~⑧) 1·2·3지망 자동 집계 카드 -->
+      <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm">
+        <h3 class="font-bold text-sm text-gray-800 mb-3">부서별(①~⑧) 제1·2·3희망 신청 현황</h3>
+        <div id="dept-summary-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      </div>
+
+      <!-- 전체 제출 명단 테이블 -->
+      <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm overflow-x-auto">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 class="font-bold text-sm text-gray-800">제출자 전체 일람표</h3>
+          <div class="flex items-center gap-2">
+            <select id="filter-dept" onchange="renderAdmin()" class="border border-gray-300 rounded px-2.5 py-1 text-xs">
+              <option value="">전체 부서(1희망 기준)</option>
+              <option value="1">① 자유학기부</option>
+              <option value="2">② 예체능부</option>
+              <option value="3">③ 진로교육부</option>
+              <option value="4">④ 교무지원부</option>
+              <option value="5">⑤ 학생생활인권안전부</option>
+              <option value="6">⑥ 교육과정부</option>
+              <option value="7">⑦ 미래교육부</option>
+              <option value="8">⑧ 교육정보부·교육연구부</option>
+            </select>
+            <input type="text" id="filter-search" oninput="renderAdmin()" placeholder="성명/교과 검색" class="border border-gray-300 rounded px-2.5 py-1 text-xs w-36" />
+          </div>
+        </div>
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="bg-gray-100 border-y border-gray-300 text-gray-700">
+              <th class="p-2">성명</th>
+              <th class="p-2">교과</th>
+              <th class="p-2">총경력</th>
+              <th class="p-2">만연령</th>
+              <th class="p-2">보직희망(1/2/3)</th>
+              <th class="p-2">담임희망(1/2/3)</th>
+              <th class="p-2">부서희망(1/2/3)</th>
+              <th class="p-2">특기사항</th>
+              <th class="p-2 text-center">관리</th>
+            </tr>
+          </thead>
+          <tbody id="admin-tbody" class="divide-y divide-gray-200"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const DEPT_MAP = {
+      '1': '① 자유학기부(1학년부)',
+      '2': '② 예체능부(2학년부)',
+      '3': '③ 진로교육부(3학년부)',
+      '4': '④ 교무지원부',
+      '5': '⑤ 학생생활인권안전부',
+      '6': '⑥ 교육과정부',
+      '7': '⑦ 미래교육부',
+      '8': '⑧ 교육정보부·교육연구부'
+    };
+
+    const STORAGE_KEY = 'sbh_2027_hope_records';
+
+    // 초기 샘플 데이터 세팅
+    function initStorage() {
+      if (!localStorage.getItem(STORAGE_KEY)) {
+        const samples = [
+          {
+            submittedAt: '2026-02-12 14:10', name: '김민수', subject: '국어', appointDate: '2023-03-01',
+            careerY: '12', careerM: '6', age: '38',
+            c23Head: '', c24Head: '', c25Head: '4',
+            c23Homeroom: '1', c24Homeroom: '2', c25Homeroom: '',
+            c23Dept: '1', c24Dept: '2', c25Dept: '4',
+            h1Head: '4', h2Head: '6', h3Head: '',
+            h1Homeroom: '', h2Homeroom: '3', h3Homeroom: '',
+            h1Dept: '4', h2Dept: '6', h3Dept: '1',
+            note: '교무지원부 업무 연속성 희망합니다.', day: '12', signData: ''
+          },
+          {
+            submittedAt: '2026-02-13 09:30', name: '이지은', subject: '수학', appointDate: '2024-03-01',
+            careerY: '7', careerM: '0', age: '31',
+            c23Head: '', c24Head: '', c25Head: '',
+            c23Homeroom: '2', c24Homeroom: '1', c25Homeroom: '2',
+            c23Dept: '2', c24Dept: '1', c25Dept: '2',
+            h1Head: '', h2Head: '', h3Head: '',
+            h1Homeroom: '3', h2Homeroom: '2', h3Homeroom: '',
+            h1Dept: '3', h2Dept: '2', h3Dept: '6',
+            note: '교과 협의 완료(3학년 담임 희망)', day: '13', signData: ''
+          }
+        ];
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(samples));
+      }
+    }
+
+    function getRecords() {
+      initStorage();
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    }
+
+    function saveRecords(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    // 탭 전환
+    function switchTab(tab) {
+      document.getElementById('view-form').classList.toggle('hidden', tab !== 'form');
+      document.getElementById('view-admin').classList.toggle('hidden', tab !== 'admin');
+      document.getElementById('tab-form-btn').className = tab === 'form'
+        ? 'px-3.5 py-1.5 rounded-md text-sm font-semibold bg-blue-600 text-white shadow-sm'
+        : 'px-3.5 py-1.5 rounded-md text-sm font-semibold text-gray-700 hover:bg-gray-100 border border-gray-300';
+      document.getElementById('tab-admin-btn').className = tab === 'admin'
+        ? 'px-3.5 py-1.5 rounded-md text-sm font-semibold bg-blue-600 text-white shadow-sm'
+        : 'px-3.5 py-1.5 rounded-md text-sm font-semibold text-gray-700 hover:bg-gray-100 border border-gray-300';
+      if (tab === 'admin') renderAdmin();
+    }
+
+    // 부서 선택 실시간 안내 및 중복 체크
+    ['h1-dept', 'h2-dept', 'h3-dept'].forEach(id => {
+      document.getElementById(id).addEventListener('change', updateDeptPreview);
+    });
+    document.getElementById('f-name').addEventListener('input', e => {
+      document.getElementById('sign-name-display').textContent = e.target.value;
+    });
+
+    function updateDeptPreview() {
+      const d1 = document.getElementById('h1-dept').value;
+      const d2 = document.getElementById('h2-dept').value;
+      const d3 = document.getElementById('h3-dept').value;
+      const chosen = [d1, d2, d3].filter(Boolean);
+      const isDup = new Set(chosen).size !== chosen.length;
+      const previewEl = document.getElementById('dept-preview-text');
+      const labels = [
+        d1 ? `1희망: ${DEPT_MAP[d1]}` : '',
+        d2 ? `2희망: ${DEPT_MAP[d2]}` : '',
+        d3 ? `3희망: ${DEPT_MAP[d3]}` : ''
+      ].filter(Boolean);
+      previewEl.innerHTML = (labels.length ? labels.join(' / ') : '제1~3희망 부서 번호를 선택해 주세요.')
+        + (isDup ? ' <span class="text-red-600 ml-2">⚠ 동일한 부서가 중복 선택되었습니다.</span>' : '');
+    }
+
+    // 전자 서명 패드
+    const canvas = document.getElementById('sign-pad');
+    const ctx = canvas.getContext('2d');
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#111827';
+    let drawing = false, hasSigned = false;
+
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+    canvas.addEventListener('mousedown', e => { drawing = true; hasSigned = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+    canvas.addEventListener('mousemove', e => { if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); });
+    window.addEventListener('mouseup', () => { drawing = false; });
+    canvas.addEventListener('touchstart', e => { e.preventDefault(); drawing = true; hasSigned = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+    canvas.addEventListener('touchmove', e => { e.preventDefault(); if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); });
+    canvas.addEventListener('touchend', () => { drawing = false; });
+
+    function clearSignature() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      hasSigned = false;
+    }
+
+    // 제출 처리
+    function handleSubmit(e) {
+      e.preventDefault();
+      const record = {
+        submittedAt: new Date().toLocaleString('ko-KR'),
+        name: document.getElementById('f-name').value.trim(),
+        subject: document.getElementById('f-subject').value.trim(),
+        appointDate: document.getElementById('f-appoint').value,
+        careerY: document.getElementById('f-career-y').value,
+        careerM: document.getElementById('f-career-m').value,
+        age: document.getElementById('f-age').value,
+        c23Head: document.getElementById('c23-head').value,
+        c24Head: document.getElementById('c24-head').value,
+        c25Head: document.getElementById('c25-head').value,
+        c23Homeroom: document.getElementById('c23-homeroom').value,
+        c24Homeroom: document.getElementById('c24-homeroom').value,
+        c25Homeroom: document.getElementById('c25-homeroom').value,
+        c23Dept: document.getElementById('c23-dept').value,
+        c24Dept: document.getElementById('c24-dept').value,
+        c25Dept: document.getElementById('c25-dept').value,
+        h1Head: document.getElementById('h1-head').value,
+        h2Head: document.getElementById('h2-head').value,
+        h3Head: document.getElementById('h3-head').value,
+        h1Homeroom: document.getElementById('h1-homeroom').value,
+        h2Homeroom: document.getElementById('h2-homeroom').value,
+        h3Homeroom: document.getElementById('h3-homeroom').value,
+        h1Dept: document.getElementById('h1-dept').value,
+        h2Dept: document.getElementById('h2-dept').value,
+        h3Dept: document.getElementById('h3-dept').value,
+        note: document.getElementById('f-note').value.trim(),
+        day: document.getElementById('f-day').value,
+        signData: hasSigned ? canvas.toDataURL() : ''
+      };
+
+      const records = getRecords();
+      const idx = records.findIndex(r => r.name === record.name && r.subject === record.subject);
+      if (idx >= 0) {
+        records[idx] = record;
+        alert(`${record.name}(${record.subject}) 선생님의 희망원이 수정 제출되었습니다.`);
+      } else {
+        records.push(record);
+        alert(`${record.name}(${record.subject}) 선생님의 2027학년도 업무분장 희망원이 제출되었습니다.`);
+      }
+      saveRecords(records);
+    }
+
+    // 기존 내역 불러오기
+    function loadExistingSubmission() {
+      const name = document.getElementById('lookup-name').value.trim();
+      const subject = document.getElementById('lookup-subject').value.trim();
+      if (!name || !subject) return alert('성명과 교과를 모두 입력해 주세요.');
+      const found = getRecords().find(r => r.name === name && r.subject === subject);
+      if (!found) return alert('일치하는 제출 내역이 없습니다.');
+      fillForm(found);
+      alert('기존 제출 내역을 불러왔습니다. 수정 후 다시 제출해 주세요.');
+    }
+
+    function fillForm(r) {
+      document.getElementById('f-name').value = r.name || '';
+      document.getElementById('sign-name-display').textContent = r.name || '';
+      document.getElementById('f-subject').value = r.subject || '';
+      document.getElementById('f-appoint').value = r.appointDate || '';
+      document.getElementById('f-career-y').value = r.careerY || '';
+      document.getElementById('f-career-m').value = r.careerM || '';
+      document.getElementById('f-age').value = r.age || '';
+      document.getElementById('c23-head').value = r.c23Head || '';
+      document.getElementById('c24-head').value = r.c24Head || '';
+      document.getElementById('c25-head').value = r.c25Head || '';
+      document.getElementById('c23-homeroom').value = r.c23Homeroom || '';
+      document.getElementById('c24-homeroom').value = r.c24Homeroom || '';
+      document.getElementById('c25-homeroom').value = r.c25Homeroom || '';
+      document.getElementById('c23-dept').value = r.c23Dept || '';
+      document.getElementById('c24-dept').value = r.c24Dept || '';
+      document.getElementById('c25-dept').value = r.c25Dept || '';
+      document.getElementById('h1-head').value = r.h1Head || '';
+      document.getElementById('h2-head').value = r.h2Head || '';
+      document.getElementById('h3-head').value = r.h3Head || '';
+      document.getElementById('h1-homeroom').value = r.h1Homeroom || '';
+      document.getElementById('h2-homeroom').value = r.h2Homeroom || '';
+      document.getElementById('h3-homeroom').value = r.h3Homeroom || '';
+      document.getElementById('h1-dept').value = r.h1Dept || '';
+      document.getElementById('h2-dept').value = r.h2Dept || '';
+      document.getElementById('h3-dept').value = r.h3Dept || '';
+      document.getElementById('f-note').value = r.note || '';
+      document.getElementById('f-day').value = r.day || '15';
+      clearSignature();
+      if (r.signData) {
+        const img = new Image();
+        img.onload = () => { ctx.drawImage(img, 0, 0); hasSigned = true; };
+        img.src = r.signData;
+      }
+      updateDeptPreview();
+    }
+
+    // 관리자 인증 및 렌더링
+    function checkAdminLogin() {
+      if (document.getElementById('admin-pw').value === '1234') {
+        document.getElementById('admin-login-box').classList.add('hidden');
+        document.getElementById('admin-dashboard').classList.remove('hidden');
+        renderAdmin();
+      } else {
+        alert('비밀번호가 올바르지 않습니다.');
+      }
+    }
+
+    function renderAdmin() {
+      const records = getRecords();
+      document.getElementById('total-count').textContent = records.length;
+
+      // 부서별 집계
+      const grid = document.getElementById('dept-summary-grid');
+      grid.innerHTML = Object.entries(DEPT_MAP).map(([num, label]) => {
+        const w1 = records.filter(r => r.h1Dept === num).map(r => `${r.name}(${r.subject})`);
+        const w2 = records.filter(r => r.h2Dept === num).map(r => `${r.name}(${r.subject})`);
+        const w3 = records.filter(r => r.h3Dept === num).map(r => `${r.name}(${r.subject})`);
+        return `
+          <div class="border border-gray-200 rounded-lg p-3 bg-gray-50/60">
+            <div class="font-bold text-xs text-blue-900 mb-2 border-b pb-1">${label}</div>
+            <div class="text-[11px] space-y-1">
+              <div><span class="font-semibold text-blue-700">1지망(${w1.length}):</span> ${w1.join(', ') || '-'}</div>
+              <div><span class="font-semibold text-gray-700">2지망(${w2.length}):</span> ${w2.join(', ') || '-'}</div>
+              <div><span class="font-semibold text-gray-500">3지망(${w3.length}):</span> ${w3.join(', ') || '-'}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 전체 명단 필터링
+      const deptFilter = document.getElementById('filter-dept').value;
+      const searchFilter = document.getElementById('filter-search').value.trim();
+      const filtered = records.filter(r => {
+        const matchDept = !deptFilter || r.h1Dept === deptFilter;
+        const matchText = !searchFilter || r.name.includes(searchFilter) || r.subject.includes(searchFilter);
+        return matchDept && matchText;
+      });
+
+      const tbody = document.getElementById('admin-tbody');
+      tbody.innerHTML = filtered.map((r, i) => `
+        <tr class="hover:bg-blue-50/40">
+          <td class="p-2 font-semibold">${r.name}</td>
+          <td class="p-2">${r.subject}</td>
+          <td class="p-2">${r.careerY}년 ${r.careerM}월</td>
+          <td class="p-2">만 ${r.age}세</td>
+          <td class="p-2">${[r.h1Head, r.h2Head, r.h3Head].map(v => v ? v+'부장' : '-').join(' / ')}</td>
+          <td class="p-2">${[r.h1Homeroom, r.h2Homeroom, r.h3Homeroom].map(v => v ? v+'학년' : '-').join(' / ')}</td>
+          <td class="p-2 font-medium text-blue-800">${[r.h1Dept, r.h2Dept, r.h3Dept].map(v => v ? v+'부' : '-').join(' / ')}</td>
+          <td class="p-2 max-w-[200px] truncate" title="${r.note}">${r.note || '-'}</td>
+          <td class="p-2 text-center space-x-1">
+            <button onclick="printRecord('${r.name}','${r.subject}')" class="px-2 py-1 bg-gray-800 text-white rounded text-[11px]">양식인쇄</button>
+            <button onclick="deleteRecord('${r.name}','${r.subject}')" class="px-2 py-1 bg-red-50 text-red-600 border border-red-200 rounded text-[11px]">삭제</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function printRecord(name, subject) {
+      const found = getRecords().find(r => r.name === name && r.subject === subject);
+      if (!found) return;
+      fillForm(found);
+      switchTab('form');
+      setTimeout(() => window.print(), 200);
+    }
+
+    function deleteRecord(name, subject) {
+      if (!confirm(`${name}(${subject}) 선생님의 제출 내역을 삭제하시겠습니까?`)) return;
+      saveRecords(getRecords().filter(r => !(r.name === name && r.subject === subject)));
+      renderAdmin();
+    }
+
+    function resetSampleData() {
+      if (!confirm('샘플 데이터로 초기화하시겠습니까?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      renderAdmin();
+    }
+
+    // CSV 다운로드
+    function downloadCSV(filename, rows) {
+      const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
+    function exportAllCSV() {
+      const records = getRecords();
+      const header = ['성명','교과','본교발령일','총경력(년)','총경력(개월)','만연령','2023부장','2024부장','2025부장','2023담임','2024담임','2025담임','2023부서','2024부서','2025부서','1희망부장','2희망부장','3희망부장','1희망담임','2희망담임','3희망담임','1희망부서','2희망부서','3희망부서','특기사항','제출일시'];
+      const body = records.map(r => [
+        r.name, r.subject, r.appointDate, r.careerY, r.careerM, r.age,
+        r.c23Head, r.c24Head, r.c25Head, r.c23Homeroom, r.c24Homeroom, r.c25Homeroom,
+        r.c23Dept, r.c24Dept, r.c25Dept, r.h1Head, r.h2Head, r.h3Head,
+        r.h1Homeroom, r.h2Homeroom, r.h3Homeroom, r.h1Dept, r.h2Dept, r.h3Dept,
+        r.note, r.submittedAt
+      ]);
+      downloadCSV('신백현중_2027_업무분장_희망원_전체취합.csv', [header, ...body]);
+    }
+
+    function exportDeptCSV() {
+      const records = getRecords();
+      const header = ['부서번호','부서명','1지망인원','1지망명단','2지망인원','2지망명단','3지망인원','3지망명단'];
+      const body = Object.entries(DEPT_MAP).map(([num, label]) => {
+        const w1 = records.filter(r => r.h1Dept === num).map(r => `${r.name}(${r.subject})`);
+        const w2 = records.filter(r => r.h2Dept === num).map(r => `${r.name}(${r.subject})`);
+        const w3 = records.filter(r => r.h3Dept === num).map(r => `${r.name}(${r.subject})`);
+        return [num, label, w1.length, w1.join(', '), w2.length, w2.join(', '), w3.length, w3.join(', ')];
+      });
+      downloadCSV('신백현중_2027_업무분장_부서별집계.csv', [header, ...body]);
+    }
+
+    initStorage();
+  </script>
+</body>
+</html>
