@@ -45,7 +45,6 @@
       <div class="flex items-center gap-2.5">
         <span class="w-2.5 h-6 bg-blue-700 rounded-sm inline-block"></span>
         <span class="font-bold text-lg text-gray-900 tracking-tight">신백현중학교</span>
-        <span class="text-xs bg-blue-50 text-blue-700 font-semibold px-2 py-0.5 rounded border border-blue-200">2027학년도 업무분장</span>
       </div>
       <nav class="flex items-center gap-2">
         <button id="tab-form-btn" onclick="switchTab('form')" class="px-3.5 py-1.5 rounded-md text-sm font-semibold bg-blue-600 text-white shadow-sm">
@@ -338,9 +337,8 @@
   </section>
 
   <script>
-    // 비로그인 제출 지원 구글 스프레드시트 Apps Script URL
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwxdCBa-enEAFBncUOKspUSWqGzEhTdYpGhLdAq-_XS85iqq9CGZfMoxbCAflBx27W7dw/exec';
-    const ADMIN_PASSWORD = '1234'; // 필요 시 원하는 비밀번호로 변경
+    const ADMIN_PASSWORD = '1234';
 
     const DEPT_MAP = {
       '1': '① 자유학기부(1학년부)',
@@ -355,7 +353,6 @@
 
     let cachedRecords = [];
 
-    // 탭 전환
     function switchTab(tab) {
       document.getElementById('view-form').classList.toggle('hidden', tab !== 'form');
       document.getElementById('view-admin').classList.toggle('hidden', tab !== 'admin');
@@ -370,7 +367,6 @@
       }
     }
 
-    // 부서 선택 실시간 안내 및 중복 체크
     ['h1-dept', 'h2-dept', 'h3-dept'].forEach(id => {
       document.getElementById(id).addEventListener('change', updateDeptPreview);
     });
@@ -394,7 +390,6 @@
         + (isDup ? ' <span class="text-red-600 ml-2">⚠ 동일한 부서가 중복 선택되었습니다.</span>' : '');
     }
 
-    // 전자 서명 패드
     const canvas = document.getElementById('sign-pad');
     const ctx = canvas.getContext('2d');
     ctx.lineWidth = 2;
@@ -420,7 +415,6 @@
       hasSigned = false;
     }
 
-    // 구글 스프레드시트로 데이터 전송(제출)
     async function handleSubmit(e) {
       e.preventDefault();
       const btn = document.getElementById('submit-btn');
@@ -479,7 +473,6 @@
       }
     }
 
-    // 시트 행 객체를 내부 형식으로 변환
     function normalizeRow(row) {
       return {
         submittedAt: String(row['제출일시'] || ''),
@@ -512,7 +505,6 @@
       };
     }
 
-    // 구글 시트에서 전체 데이터 불러오기
     async function fetchFromSheet() {
       const statusEl = document.getElementById('sync-status');
       if (statusEl) statusEl.textContent = '시트 데이터 불러오는 중...';
@@ -529,7 +521,6 @@
       }
     }
 
-    // 기존 내역 불러오기
     async function loadExistingSubmission() {
       const name = document.getElementById('lookup-name').value.trim();
       const subject = document.getElementById('lookup-subject').value.trim();
@@ -585,7 +576,6 @@
       updateDeptPreview();
     }
 
-    // 관리자 인증 및 렌더링
     function checkAdminLogin() {
       if (document.getElementById('admin-pw').value === ADMIN_PASSWORD) {
         document.getElementById('admin-login-box').classList.add('hidden');
@@ -600,7 +590,6 @@
       const records = cachedRecords;
       document.getElementById('total-count').textContent = records.length;
 
-      // 부서별 집계
       const grid = document.getElementById('dept-summary-grid');
       grid.innerHTML = Object.entries(DEPT_MAP).map(([num, label]) => {
         const w1 = records.filter(r => r.h1Dept === num).map(r => `${r.name}(${r.subject})`);
@@ -618,7 +607,6 @@
         `;
       }).join('');
 
-      // 전체 명단 필터링
       const deptFilter = document.getElementById('filter-dept').value;
       const searchFilter = document.getElementById('filter-search').value.trim();
       const filtered = records.filter(r => {
@@ -653,7 +641,6 @@
       setTimeout(() => window.print(), 200);
     }
 
-    // CSV 다운로드
     function downloadCSV(filename, rows) {
       const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
