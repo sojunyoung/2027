@@ -66,9 +66,7 @@
         <strong class="text-gray-800">이미 제출하셨나요?</strong> 성명과 비밀번호를 입력하면 기존 제출 내역을 불러와 수정할 수 있습니다.
       </div>
       <div class="flex items-center gap-2">
-        <select id="lookup-name" class="border border-gray-300 rounded px-2.5 py-1 text-xs w-28 bg-white">
-          <option value="">성명 선택</option>
-        </select>
+        <input type="text" id="lookup-name" placeholder="성명" class="border border-gray-300 rounded px-2.5 py-1 text-xs w-24" />
         <input type="password" id="lookup-pw" placeholder="비밀번호" class="border border-gray-300 rounded px-2.5 py-1 text-xs w-28" />
         <button id="lookup-btn" onclick="loadExistingSubmission()" class="bg-gray-800 hover:bg-gray-900 text-white text-xs font-medium px-3 py-1.5 rounded">
           기존 내역 불러오기
@@ -85,7 +83,7 @@
       <!-- 1. 인적사항 -->
       <div class="flex justify-between items-end mb-1.5">
         <span class="font-bold text-sm">1. 인적사항</span>
-        <span id="allowed-load-status" class="text-[11px] text-gray-500 no-print">교원 명단 불러오는 중...</span>
+        <span id="allowed-load-status" class="text-[11px] text-gray-500 no-print">교원 명단 확인 중...</span>
       </div>
       <table class="official-table mb-5">
         <colgroup>
@@ -96,9 +94,7 @@
         <tr>
           <th>성명</th>
           <td>
-            <select id="f-name" required onchange="onSelectTeacherName()" class="inline-input w-full font-semibold">
-              <option value="">성명 선택</option>
-            </select>
+            <input type="text" id="f-name" required oninput="onInputTeacherName()" onblur="onBlurTeacherName()" class="inline-input w-full font-semibold" placeholder="홍길동" />
           </td>
           <th>교과</th>
           <td><input type="text" id="f-subject" required class="inline-input w-full" placeholder="예: 국어" /></td>
@@ -402,8 +398,8 @@
 
     let cachedRecords = [];
     let cachedAllowed = [];
+    let isAllowedLoaded = false;
 
-    // 페이지 접속 시 사전 등록된 교원 명단 자동 로드
     window.addEventListener('DOMContentLoaded', () => {
       fetchFromSheet();
     });
@@ -422,38 +418,41 @@
       }
     }
 
-    // 허용 교원 드롭박스 업데이트
-    function populateNameDropdowns() {
-      const formSelect = document.getElementById('f-name');
-      const lookupSelect = document.getElementById('lookup-name');
-      const prevFormVal = formSelect.value;
-      const prevLookupVal = lookupSelect.value;
-
-      const sorted = [...cachedAllowed].sort((a, b) => a.name.localeCompare(b.name, 'ko'));
-      const optionsHtml = sorted.map(t => `<option value="${t.name}">${t.name}${t.subject ? ` (${t.subject})` : ''}</option>`).join('');
-
-      formSelect.innerHTML = `<option value="">${sorted.length ? '성명 선택' : '등록된 명단 없음'}</option>` + optionsHtml;
-      lookupSelect.innerHTML = `<option value="">성명 선택</option>` + optionsHtml;
-
-      if (sorted.some(t => t.name === prevFormVal)) formSelect.value = prevFormVal;
-      if (sorted.some(t => t.name === prevLookupVal)) lookupSelect.value = prevLookupVal;
-
+    function updateAllowedStatus() {
       const statusText = document.getElementById('allowed-load-status');
       if (statusText) {
-        statusText.textContent = sorted.length
-          ? `※ 사전 등록된 교원(${sorted.length}명)만 선택하여 제출할 수 있습니다.`
+        statusText.textContent = cachedAllowed.length
+          ? `※ 사전 등록된 교원(${cachedAllowed.length}명)만 제출 가능합니다.`
           : '※ 등록된 교원 명단이 없습니다. 관리자 탭에서 먼저 인원을 추가해 주세요.';
       }
     }
 
-    function onSelectTeacherName() {
-      const selectedName = document.getElementById('f-name').value;
-      document.getElementById('sign-name-display').textContent = selectedName;
-      const found = cachedAllowed.find(t => t.name === selectedName);
-      if (found && found.subject && !document.getElementById('f-subject').value.trim()) {
+    // 성명 입력 시 하단 서명란 동기화 및 등록된 교과 자동 입력
+    function onInputTeacherName() {
+      const nameInput = document.getElementById('f-name');
+      const typedName = nameInput.value.trim();
+      document.getElementById('sign-name-display').textContent = typedName;
+      nameInput.classList.remove('border-red-500', 'bg-red-50');
+      const found = cachedAllowed.find(t => t.name === typedName);
+      if (found && found.subject) {
         document.getElementById('f-subject').value = found.subject;
-      } else if (found && found.subject) {
-        document.getElementById('f-subject').value = found.subject;
+      }
+    }
+
+    // 성명 입력 후 다른 칸으로 이동 시 등록 명단과 다르면 즉시 재입력 안내
+    function onBlurTeacherName() {
+      if (!isAllowedLoaded) return;
+      const nameInput = document.getElementById('f-name');
+      const typedName = nameInput.value.trim();
+      if (!typedName) return;
+
+      if (!cachedAllowed.some(t => t.name === typedName)) {
+        nameInput.classList.add('border-red-500', 'bg-red-50');
+        alert(`입력하신 성명('${typedName}')이 등록된 교원 명단과 다릅니다.\n성명을 다시 입력해 주세요.`);
+        setTimeout(() => {
+          nameInput.focus();
+          nameInput.select();
+        }, 10);
       }
     }
 
@@ -539,9 +538,23 @@
     async function handleSubmit(e) {
       e.preventDefault();
 
-      const selectedName = document.getElementById('f-name').value.trim();
-      if (!selectedName || !cachedAllowed.some(t => t.name === selectedName)) {
-        return alert('사전 등록된 성명을 선택해 주세요.');
+      if (!isAllowedLoaded) {
+        await fetchFromSheet();
+      }
+
+      const nameInput = document.getElementById('f-name');
+      const enteredName = nameInput.value.trim();
+      if (!enteredName) {
+        alert('성명을 입력해 주세요.');
+        nameInput.focus();
+        return;
+      }
+      if (!cachedAllowed.some(t => t.name === enteredName)) {
+        nameInput.classList.add('border-red-500', 'bg-red-50');
+        alert(`입력하신 성명('${enteredName}')이 등록된 교원 명단과 다릅니다.\n성명을 다시 입력해 주세요.`);
+        nameInput.focus();
+        nameInput.select();
+        return;
       }
 
       const heads = [document.getElementById('h1-head').value, document.getElementById('h2-head').value, document.getElementById('h3-head').value];
@@ -566,7 +579,7 @@
       const payload = {
         action: 'submit',
         '제출일시': `${docYear}-${String(docMonth).padStart(2, '0')}-${String(docDay).padStart(2, '0')} (${new Date().toLocaleTimeString('ko-KR')})`,
-        '성명': selectedName,
+        '성명': enteredName,
         '교과': document.getElementById('f-subject').value.trim(),
         '본교발령일': document.getElementById('f-appoint').value,
         '총경력년': document.getElementById('f-career-y').value,
@@ -608,7 +621,9 @@
             : `${payload['성명']} 선생님의 2027학년도 업무분장 희망원이 정상 제출되었습니다.\n(추후 수정 시 입력하신 비밀번호가 필요합니다.)`);
           fetchFromSheet();
         } else {
-          alert(result.message || '제출에 실패했습니다.');
+          alert(`입력하신 성명('${enteredName}')이 등록된 교원 명단과 다릅니다.\n성명을 다시 입력해 주세요.`);
+          nameInput.focus();
+          nameInput.select();
         }
       } catch (err) {
         alert('제출 중 일시적인 네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
@@ -660,7 +675,8 @@
         const rawRecords = Array.isArray(data) ? data : (data.records || []);
         cachedRecords = rawRecords.map(normalizeRow);
         cachedAllowed = Array.isArray(data.allowed) ? data.allowed : [];
-        populateNameDropdowns();
+        isAllowedLoaded = true;
+        updateAllowedStatus();
         if (statusEl) statusEl.textContent = `동기화 완료 (${new Date().toLocaleTimeString('ko-KR')})`;
         renderAdmin();
         return cachedRecords;
@@ -671,9 +687,10 @@
     }
 
     async function loadExistingSubmission() {
-      const name = document.getElementById('lookup-name').value.trim();
+      const nameInput = document.getElementById('lookup-name');
+      const name = nameInput.value.trim();
       const pw = document.getElementById('lookup-pw').value.trim();
-      if (!name || !pw) return alert('성명을 선택하고 비밀번호를 입력해 주세요.');
+      if (!name || !pw) return alert('성명과 비밀번호를 모두 입력해 주세요.');
 
       const btn = document.getElementById('lookup-btn');
       btn.textContent = '조회 중...';
@@ -682,6 +699,13 @@
       const list = await fetchFromSheet();
       btn.textContent = '기존 내역 불러오기';
       btn.disabled = false;
+
+      if (!cachedAllowed.some(t => t.name === name)) {
+        alert(`입력하신 성명('${name}')이 등록된 교원 명단과 다릅니다.\n성명을 다시 입력해 주세요.`);
+        nameInput.focus();
+        nameInput.select();
+        return;
+      }
 
       const found = list.find(r => r.name === name && r.password === pw);
       if (!found) return alert('일치하는 제출 내역이 없거나 비밀번호가 올바르지 않습니다.');
@@ -755,7 +779,8 @@
         const result = await res.json();
         if (result.status === 'success') {
           cachedAllowed = result.allowed || [];
-          populateNameDropdowns();
+          isAllowedLoaded = true;
+          updateAllowedStatus();
           renderAdmin();
           nameInput.value = '';
           subjInput.value = '';
@@ -797,7 +822,8 @@
         const result = await res.json();
         if (result.status === 'success') {
           cachedAllowed = result.allowed || [];
-          populateNameDropdowns();
+          isAllowedLoaded = true;
+          updateAllowedStatus();
           renderAdmin();
           input.value = '';
           alert(`${items.length}명의 명단 처리가 완료되었습니다.`);
@@ -822,7 +848,8 @@
         const result = await res.json();
         if (result.status === 'success') {
           cachedAllowed = result.allowed || [];
-          populateNameDropdowns();
+          isAllowedLoaded = true;
+          updateAllowedStatus();
           renderAdmin();
         }
       } catch (err) {
@@ -865,7 +892,6 @@
       document.getElementById('total-count').textContent = records.length;
       document.getElementById('allowed-total-count').textContent = cachedAllowed.length;
 
-      // 사전 등록된 교원 목록 렌더링 (제출완료 / 미제출 표시 및 삭제 버튼)
       const allowedContainer = document.getElementById('allowed-teachers-list');
       if (cachedAllowed.length === 0) {
         allowedContainer.innerHTML = '<span class="text-xs text-gray-400">등록된 교원이 없습니다. 위 입력칸에서 성명을 추가해 주세요.</span>';
@@ -883,7 +909,6 @@
         }).join('');
       }
 
-      // 부서별 집계
       const grid = document.getElementById('dept-summary-grid');
       grid.innerHTML = Object.entries(DEPT_MAP).map(([num, label]) => {
         const w1 = records.filter(r => r.h1Dept === num).map(r => `${r.name}(${r.subject})`);
@@ -901,7 +926,6 @@
         `;
       }).join('');
 
-      // 전체 명단 필터링
       const deptFilter = document.getElementById('filter-dept').value;
       const searchFilter = document.getElementById('filter-search').value.trim();
       const filtered = records.filter(r => {
