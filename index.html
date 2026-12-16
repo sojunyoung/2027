@@ -406,6 +406,7 @@
     async function postToAppsScript(payload) {
       const res = await fetch(SCRIPT_URL, {
         method: 'POST',
+        redirect: 'follow',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload)
       });
@@ -434,6 +435,8 @@
     function updateAllowedStatus() {
       const statusText = document.getElementById('allowed-load-status');
       if (statusText) {
+        statusText.classList.remove('text-red-600');
+        statusText.classList.add('text-gray-500');
         statusText.textContent = cachedAllowed.length
           ? `※ 사전 등록된 교원(${cachedAllowed.length}명)만 제출 가능합니다.`
           : '※ 등록된 교원 명단이 없습니다. 관리자 탭에서 먼저 인원을 추가해 주세요.';
@@ -650,4 +653,24 @@
         careerY: String(row['총경력년'] || ''),
         careerM: String(row['총경력개월'] || ''),
         age: String(row['만연령'] || ''),
-        c23
+        c23Head: String(row['경력2023_부장'] || ''),
+        c24Head: String(row['경력2024_부장'] || ''),
+        c25Head: String(row['경력2025_부장'] || ''),
+        c23Homeroom: String(row['경력2023_담임'] || ''),
+        c24Homeroom: String(row['경력2024_담임'] || ''),
+        c25Homeroom: String(row['경력2025_담임'] || ''),
+        c23Dept: String(row['경력2023_부서'] || ''),
+        c24Dept: String(row['경력2024_부서'] || ''),
+        c25Dept: String(row['경력2025_부서'] || ''),
+        h1Head: String(row['희망1_부장'] || ''),
+        h2Head: String(row['희망2_부장'] || ''),
+        h3Head: String(row['희망3_부장'] || ''),
+        h1Homeroom: String(row['희망1_담임'] || ''),
+        h2Homeroom: String(row['희망2_담임'] || ''),
+        h3Homeroom: String(row['희망3_담임'] || ''),
+        h1Dept: String(row['희망1_부서'] || ''),
+        h2Dept: String(row['희망2_부서'] || ''),
+        h3Dept: String(row['희망3_부서'] || ''),
+        note: String(row['특기사항'] || ''),
+        signData: String(row['서명데이터'] || ''),
+        password: String(
