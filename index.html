@@ -29,6 +29,7 @@
       transition: all 0.15s;
     }
     .inline-input:focus { border-bottom-color: #2563eb; background: #eff6ff; }
+    select option:disabled { color: #cbd5e1; background-color: #f1f5f9; }
     @media print {
       body { background: #fff !important; }
       .no-print { display: none !important; }
@@ -134,11 +135,11 @@
       <!-- 3. 경력 및 희망 업무 -->
       <div class="flex flex-wrap justify-between items-end mb-1.5 gap-2">
         <span class="font-bold text-sm">3. 최근 3개년 경력 및 희망 업무</span>
-        <span class="text-xs text-gray-600">※ 위 부서명에 해당하는 번호(①~⑧)로 기입함</span>
+        <span class="text-xs text-gray-600">※ 위 부서명에 해당하는 번호(①~⑧)로 선택하며, 1·2·3희망은 중복 선택할 수 없습니다.</span>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-5">
-        <!-- 좌측: 경력 -->
+        <!-- 좌측: 경력 (드롭박스 적용) -->
         <table class="official-table">
           <thead>
             <tr>
@@ -154,21 +155,21 @@
           <tbody>
             <tr>
               <th>보직교사</th>
-              <td class="text-center">(<input type="text" id="c23-head" class="inline-input w-9" placeholder="번호" />)부장</td>
-              <td class="text-center">(<input type="text" id="c24-head" class="inline-input w-9" placeholder="번호" />)부장</td>
-              <td class="text-center">(<input type="text" id="c25-head" class="inline-input w-9" placeholder="번호" />)부장</td>
+              <td class="text-center">(<select id="c23-head" class="inline-input w-12"><option value="">-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>)부장</td>
+              <td class="text-center">(<select id="c24-head" class="inline-input w-12"><option value="">-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>)부장</td>
+              <td class="text-center">(<select id="c25-head" class="inline-input w-12"><option value="">-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>)부장</td>
             </tr>
             <tr>
               <th>담임교사</th>
-              <td class="text-center">(<input type="text" id="c23-homeroom" class="inline-input w-9" placeholder="학년" />)학년</td>
-              <td class="text-center">(<input type="text" id="c24-homeroom" class="inline-input w-9" placeholder="학년" />)학년</td>
-              <td class="text-center">(<input type="text" id="c25-homeroom" class="inline-input w-9" placeholder="학년" />)학년</td>
+              <td class="text-center">(<select id="c23-homeroom" class="inline-input w-12"><option value="">-</option><option>1</option><option>2</option><option>3</option></select>)학년</td>
+              <td class="text-center">(<select id="c24-homeroom" class="inline-input w-12"><option value="">-</option><option>1</option><option>2</option><option>3</option></select>)학년</td>
+              <td class="text-center">(<select id="c25-homeroom" class="inline-input w-12"><option value="">-</option><option>1</option><option>2</option><option>3</option></select>)학년</td>
             </tr>
             <tr>
               <th>담당 업무</th>
-              <td class="text-center">(<input type="text" id="c23-dept" class="inline-input w-9" placeholder="번호" />)부</td>
-              <td class="text-center">(<input type="text" id="c24-dept" class="inline-input w-9" placeholder="번호" />)부</td>
-              <td class="text-center">(<input type="text" id="c25-dept" class="inline-input w-9" placeholder="번호" />)부</td>
+              <td class="text-center">(<select id="c23-dept" class="inline-input w-12"><option value="">-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>)부</td>
+              <td class="text-center">(<select id="c24-dept" class="inline-input w-12"><option value="">-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>)부</td>
+              <td class="text-center">(<select id="c25-dept" class="inline-input w-12"><option value="">-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>)부</td>
             </tr>
           </tbody>
         </table>
@@ -220,12 +221,13 @@
         <textarea id="f-note" rows="3" class="w-full border border-gray-800 p-2.5 text-sm focus:outline-none focus:bg-blue-50/30" placeholder="육아시간, 대학원 수강, 건강상 사유, 교과 협의 내용 등 반영이 필요한 사항을 자유롭게 기재해 주세요."></textarea>
       </div>
 
-      <!-- 하단 서약 및 서명 -->
+      <!-- 하단 서약 및 서명 (연·월·일 모두 수정 가능) -->
       <div class="text-center space-y-4 pt-2">
         <p class="text-base font-medium">위와 같이 업무분장을 희망합니다.</p>
         <p class="text-sm">
-          2026년 2월 &nbsp;
-          <input type="number" id="f-day" min="1" max="28" value="15" class="inline-input w-10" /> 일
+          <input type="number" id="f-year" min="2025" max="2035" value="2026" required class="inline-input w-16" /> 년 &nbsp;
+          <input type="number" id="f-month" min="1" max="12" value="12" required class="inline-input w-10" /> 월 &nbsp;
+          <input type="number" id="f-day" min="1" max="31" value="16" required class="inline-input w-10" /> 일
         </p>
 
         <div class="flex flex-col sm:flex-row items-center justify-end gap-3 pr-2">
@@ -368,9 +370,43 @@
       }
     }
 
-    ['h1-dept', 'h2-dept', 'h3-dept'].forEach(id => {
-      document.getElementById(id).addEventListener('change', updateDeptPreview);
+    // 1·2·3희망 중복 선택 방지 동기화 함수 (보직교사 / 담임교사 / 희망부서 각각 적용)
+    const CHOICE_GROUPS = [
+      ['h1-head', 'h2-head', 'h3-head'],
+      ['h1-homeroom', 'h2-homeroom', 'h3-homeroom'],
+      ['h1-dept', 'h2-dept', 'h3-dept']
+    ];
+
+    function syncExclusiveGroup(ids) {
+      const selects = ids.map(id => document.getElementById(id));
+      const selectedValues = selects.map(s => s.value);
+
+      selects.forEach((sel, idx) => {
+        const otherSelected = selectedValues.filter((val, i) => i !== idx && val !== '');
+        Array.from(sel.options).forEach(opt => {
+          if (opt.value === '') {
+            opt.disabled = false;
+          } else {
+            opt.disabled = otherSelected.includes(opt.value);
+          }
+        });
+      });
+    }
+
+    function syncAllChoiceGroups() {
+      CHOICE_GROUPS.forEach(syncExclusiveGroup);
+      updateDeptPreview();
+    }
+
+    CHOICE_GROUPS.forEach(group => {
+      group.forEach(id => {
+        document.getElementById(id).addEventListener('change', () => {
+          syncExclusiveGroup(group);
+          if (group[0].endsWith('-dept')) updateDeptPreview();
+        });
+      });
     });
+
     document.getElementById('f-name').addEventListener('input', e => {
       document.getElementById('sign-name-display').textContent = e.target.value;
     });
@@ -379,16 +415,18 @@
       const d1 = document.getElementById('h1-dept').value;
       const d2 = document.getElementById('h2-dept').value;
       const d3 = document.getElementById('h3-dept').value;
-      const chosen = [d1, d2, d3].filter(Boolean);
-      const isDup = new Set(chosen).size !== chosen.length;
       const previewEl = document.getElementById('dept-preview-text');
       const labels = [
         d1 ? `1희망: ${DEPT_MAP[d1]}` : '',
         d2 ? `2희망: ${DEPT_MAP[d2]}` : '',
         d3 ? `3희망: ${DEPT_MAP[d3]}` : ''
       ].filter(Boolean);
-      previewEl.innerHTML = (labels.length ? labels.join(' / ') : '제1~3희망 부서 번호를 선택해 주세요.')
-        + (isDup ? ' <span class="text-red-600 ml-2">⚠ 동일한 부서가 중복 선택되었습니다.</span>' : '');
+      previewEl.textContent = labels.length ? labels.join(' / ') : '제1~3희망 부서 번호를 선택해 주세요.';
+    }
+
+    function hasDuplicate(values) {
+      const filtered = values.filter(v => v !== '');
+      return new Set(filtered).size !== filtered.length;
     }
 
     const canvas = document.getElementById('sign-pad');
@@ -418,6 +456,16 @@
 
     async function handleSubmit(e) {
       e.preventDefault();
+
+      // 제출 전 1·2·3희망 중복 최종 확인
+      const heads = [document.getElementById('h1-head').value, document.getElementById('h2-head').value, document.getElementById('h3-head').value];
+      const homerooms = [document.getElementById('h1-homeroom').value, document.getElementById('h2-homeroom').value, document.getElementById('h3-homeroom').value];
+      const depts = [document.getElementById('h1-dept').value, document.getElementById('h2-dept').value, document.getElementById('h3-dept').value];
+
+      if (hasDuplicate(heads)) return alert('보직교사 1·2·3희망이 중복되지 않도록 선택해 주세요.');
+      if (hasDuplicate(homerooms)) return alert('담임교사 1·2·3희망이 중복되지 않도록 선택해 주세요.');
+      if (hasDuplicate(depts)) return alert('희망 부서 1·2·3희망이 중복되지 않도록 선택해 주세요.');
+
       const pw = document.getElementById('f-password').value.trim();
       if (!pw) return alert('수정용 비밀번호를 입력해 주세요.');
 
@@ -425,8 +473,12 @@
       btn.disabled = true;
       btn.textContent = '제출 중...';
 
+      const docYear = document.getElementById('f-year').value;
+      const docMonth = document.getElementById('f-month').value;
+      const docDay = document.getElementById('f-day').value;
+
       const payload = {
-        '제출일시': new Date().toLocaleString('ko-KR'),
+        '제출일시': `${docYear}-${String(docMonth).padStart(2, '0')}-${String(docDay).padStart(2, '0')} (${new Date().toLocaleTimeString('ko-KR')})`,
         '성명': document.getElementById('f-name').value.trim(),
         '교과': document.getElementById('f-subject').value.trim(),
         '본교발령일': document.getElementById('f-appoint').value,
@@ -442,14 +494,261 @@
         '경력2023_부서': document.getElementById('c23-dept').value,
         '경력2024_부서': document.getElementById('c24-dept').value,
         '경력2025_부서': document.getElementById('c25-dept').value,
-        '희망1_부장': document.getElementById('h1-head').value,
-        '희망2_부장': document.getElementById('h2-head').value,
-        '희망3_부장': document.getElementById('h3-head').value,
-        '희망1_담임': document.getElementById('h1-homeroom').value,
-        '희망2_담임': document.getElementById('h2-homeroom').value,
-        '희망3_담임': document.getElementById('h3-homeroom').value,
-        '희망1_부서': document.getElementById('h1-dept').value,
-        '희망2_부서': document.getElementById('h2-dept').value,
-        '희망3_부서': document.getElementById('h3-dept').value,
+        '희망1_부장': heads[0],
+        '희망2_부장': heads[1],
+        '희망3_부장': heads[2],
+        '희망1_담임': homerooms[0],
+        '희망2_담임': homerooms[1],
+        '희망3_담임': homerooms[2],
+        '희망1_부서': depts[0],
+        '희망2_부서': depts[1],
+        '희망3_부서': depts[2],
         '특기사항': document.getElementById('f-note').value.trim(),
         '서명데이터': hasSigned ? canvas.toDataURL('image/png', 0.6) : '',
+        '비밀번호': pw
+      };
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+        if (result.status === 'success') {
+          alert(result.updated
+            ? `${payload['성명']} 선생님의 희망원이 수정 반영되었습니다.`
+            : `${payload['성명']} 선생님의 2027학년도 업무분장 희망원이 정상 제출되었습니다.\n(추후 수정 시 입력하신 비밀번호가 필요합니다.)`);
+        } else {
+          throw new Error('응답 오류');
+        }
+      } catch (err) {
+        alert('제출 중 일시적인 네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '희망원 제출하기';
+      }
+    }
+
+    function normalizeRow(row) {
+      return {
+        submittedAt: String(row['제출일시'] || ''),
+        name: String(row['성명'] || ''),
+        subject: String(row['교과'] || ''),
+        appointDate: String(row['본교발령일'] || '').slice(0, 10),
+        careerY: String(row['총경력년'] || ''),
+        careerM: String(row['총경력개월'] || ''),
+        age: String(row['만연령'] || ''),
+        c23Head: String(row['경력2023_부장'] || ''),
+        c24Head: String(row['경력2024_부장'] || ''),
+        c25Head: String(row['경력2025_부장'] || ''),
+        c23Homeroom: String(row['경력2023_담임'] || ''),
+        c24Homeroom: String(row['경력2024_담임'] || ''),
+        c25Homeroom: String(row['경력2025_담임'] || ''),
+        c23Dept: String(row['경력2023_부서'] || ''),
+        c24Dept: String(row['경력2024_부서'] || ''),
+        c25Dept: String(row['경력2025_부서'] || ''),
+        h1Head: String(row['희망1_부장'] || ''),
+        h2Head: String(row['희망2_부장'] || ''),
+        h3Head: String(row['희망3_부장'] || ''),
+        h1Homeroom: String(row['희망1_담임'] || ''),
+        h2Homeroom: String(row['희망2_담임'] || ''),
+        h3Homeroom: String(row['희망3_담임'] || ''),
+        h1Dept: String(row['희망1_부서'] || ''),
+        h2Dept: String(row['희망2_부서'] || ''),
+        h3Dept: String(row['희망3_부서'] || ''),
+        note: String(row['특기사항'] || ''),
+        signData: String(row['서명데이터'] || ''),
+        password: String(row['비밀번호'] || '')
+      };
+    }
+
+    async function fetchFromSheet() {
+      const statusEl = document.getElementById('sync-status');
+      if (statusEl) statusEl.textContent = '시트 데이터 불러오는 중...';
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const raw = await res.json();
+        cachedRecords = raw.map(normalizeRow);
+        if (statusEl) statusEl.textContent = `동기화 완료 (${new Date().toLocaleTimeString('ko-KR')})`;
+        renderAdmin();
+        return cachedRecords;
+      } catch (err) {
+        if (statusEl) statusEl.textContent = '동기화 실패 (새로고침을 눌러주세요)';
+        return [];
+      }
+    }
+
+    async function loadExistingSubmission() {
+      const name = document.getElementById('lookup-name').value.trim();
+      const pw = document.getElementById('lookup-pw').value.trim();
+      if (!name || !pw) return alert('성명과 비밀번호를 모두 입력해 주세요.');
+
+      const btn = document.getElementById('lookup-btn');
+      btn.textContent = '조회 중...';
+      btn.disabled = true;
+
+      const list = await fetchFromSheet();
+      btn.textContent = '기존 내역 불러오기';
+      btn.disabled = false;
+
+      const found = list.find(r => r.name === name && r.password === pw);
+      if (!found) return alert('일치하는 제출 내역이 없거나 비밀번호가 올바르지 않습니다.');
+      fillForm(found);
+      alert('기존 제출 내역을 불러왔습니다. 수정 후 다시 제출해 주세요.');
+    }
+
+    function fillForm(r) {
+      document.getElementById('f-name').value = r.name || '';
+      document.getElementById('sign-name-display').textContent = r.name || '';
+      document.getElementById('f-subject').value = r.subject || '';
+      document.getElementById('f-appoint').value = r.appointDate || '';
+      document.getElementById('f-career-y').value = r.careerY || '';
+      document.getElementById('f-career-m').value = r.careerM || '';
+      document.getElementById('f-age').value = r.age || '';
+      document.getElementById('c23-head').value = r.c23Head || '';
+      document.getElementById('c24-head').value = r.c24Head || '';
+      document.getElementById('c25-head').value = r.c25Head || '';
+      document.getElementById('c23-homeroom').value = r.c23Homeroom || '';
+      document.getElementById('c24-homeroom').value = r.c24Homeroom || '';
+      document.getElementById('c25-homeroom').value = r.c25Homeroom || '';
+      document.getElementById('c23-dept').value = r.c23Dept || '';
+      document.getElementById('c24-dept').value = r.c24Dept || '';
+      document.getElementById('c25-dept').value = r.c25Dept || '';
+      document.getElementById('h1-head').value = r.h1Head || '';
+      document.getElementById('h2-head').value = r.h2Head || '';
+      document.getElementById('h3-head').value = r.h3Head || '';
+      document.getElementById('h1-homeroom').value = r.h1Homeroom || '';
+      document.getElementById('h2-homeroom').value = r.h2Homeroom || '';
+      document.getElementById('h3-homeroom').value = r.h3Homeroom || '';
+      document.getElementById('h1-dept').value = r.h1Dept || '';
+      document.getElementById('h2-dept').value = r.h2Dept || '';
+      document.getElementById('h3-dept').value = r.h3Dept || '';
+      document.getElementById('f-note').value = r.note || '';
+      document.getElementById('f-password').value = r.password || '';
+
+      // 저장된 제출일자(YYYY-MM-DD 형식인 경우) 복원
+      const dateMatch = r.submittedAt.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (dateMatch) {
+        document.getElementById('f-year').value = Number(dateMatch[1]);
+        document.getElementById('f-month').value = Number(dateMatch[2]);
+        document.getElementById('f-day').value = Number(dateMatch[3]);
+      }
+
+      clearSignature();
+      if (r.signData) {
+        const img = new Image();
+        img.onload = () => { ctx.drawImage(img, 0, 0); hasSigned = true; };
+        img.src = r.signData;
+      }
+      syncAllChoiceGroups();
+    }
+
+    function checkAdminLogin() {
+      if (document.getElementById('admin-pw').value === ADMIN_PASSWORD) {
+        document.getElementById('admin-login-box').classList.add('hidden');
+        document.getElementById('admin-dashboard').classList.remove('hidden');
+        fetchFromSheet();
+      } else {
+        alert('비밀번호가 올바르지 않습니다.');
+      }
+    }
+
+    function renderAdmin() {
+      const records = cachedRecords;
+      document.getElementById('total-count').textContent = records.length;
+
+      const grid = document.getElementById('dept-summary-grid');
+      grid.innerHTML = Object.entries(DEPT_MAP).map(([num, label]) => {
+        const w1 = records.filter(r => r.h1Dept === num).map(r => `${r.name}(${r.subject})`);
+        const w2 = records.filter(r => r.h2Dept === num).map(r => `${r.name}(${r.subject})`);
+        const w3 = records.filter(r => r.h3Dept === num).map(r => `${r.name}(${r.subject})`);
+        return `
+          <div class="border border-gray-200 rounded-lg p-3 bg-gray-50/60">
+            <div class="font-bold text-xs text-blue-900 mb-2 border-b pb-1">${label}</div>
+            <div class="text-[11px] space-y-1">
+              <div><span class="font-semibold text-blue-700">1지망(${w1.length}):</span> ${w1.join(', ') || '-'}</div>
+              <div><span class="font-semibold text-gray-700">2지망(${w2.length}):</span> ${w2.join(', ') || '-'}</div>
+              <div><span class="font-semibold text-gray-500">3지망(${w3.length}):</span> ${w3.join(', ') || '-'}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const deptFilter = document.getElementById('filter-dept').value;
+      const searchFilter = document.getElementById('filter-search').value.trim();
+      const filtered = records.filter(r => {
+        const matchDept = !deptFilter || r.h1Dept === deptFilter;
+        const matchText = !searchFilter || r.name.includes(searchFilter) || r.subject.includes(searchFilter);
+        return matchDept && matchText;
+      });
+
+      const tbody = document.getElementById('admin-tbody');
+      tbody.innerHTML = filtered.map((r, i) => `
+        <tr class="hover:bg-blue-50/40">
+          <td class="p-2 font-semibold">${r.name}</td>
+          <td class="p-2">${r.subject}</td>
+          <td class="p-2">${r.careerY}년 ${r.careerM}월</td>
+          <td class="p-2">만 ${r.age}세</td>
+          <td class="p-2">${[r.h1Head, r.h2Head, r.h3Head].map(v => v ? v+'부장' : '-').join(' / ')}</td>
+          <td class="p-2">${[r.h1Homeroom, r.h2Homeroom, r.h3Homeroom].map(v => v ? v+'학년' : '-').join(' / ')}</td>
+          <td class="p-2 font-medium text-blue-800">${[r.h1Dept, r.h2Dept, r.h3Dept].map(v => v ? v+'부' : '-').join(' / ')}</td>
+          <td class="p-2 max-w-[200px] truncate" title="${r.note}">${r.note || '-'}</td>
+          <td class="p-2 text-center">
+            <button onclick="printRecord(${i})" class="px-2 py-1 bg-gray-800 text-white rounded text-[11px]">양식인쇄</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function printRecord(index) {
+      const deptFilter = document.getElementById('filter-dept').value;
+      const searchFilter = document.getElementById('filter-search').value.trim();
+      const filtered = cachedRecords.filter(r => {
+        const matchDept = !deptFilter || r.h1Dept === deptFilter;
+        const matchText = !searchFilter || r.name.includes(searchFilter) || r.subject.includes(searchFilter);
+        return matchDept && matchText;
+      });
+      const found = filtered[index];
+      if (!found) return;
+      fillForm(found);
+      switchTab('form');
+      setTimeout(() => window.print(), 200);
+    }
+
+    function downloadCSV(filename, rows) {
+      const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
+    function exportAllCSV() {
+      const records = cachedRecords;
+      const header = ['성명','교과','본교발령일','총경력(년)','총경력(개월)','만연령','2023부장','2024부장','2025부장','2023담임','2024담임','2025담임','2023부서','2024부서','2025부서','1희망부장','2희망부장','3희망부장','1희망담임','2희망담임','3희망담임','1희망부서','2희망부서','3희망부서','특기사항','제출일시'];
+      const body = records.map(r => [
+        r.name, r.subject, r.appointDate, r.careerY, r.careerM, r.age,
+        r.c23Head, r.c24Head, r.c25Head, r.c23Homeroom, r.c24Homeroom, r.c25Homeroom,
+        r.c23Dept, r.c24Dept, r.c25Dept, r.h1Head, r.h2Head, r.h3Head,
+        r.h1Homeroom, r.h2Homeroom, r.h3Homeroom, r.h1Dept, r.h2Dept, r.h3Dept,
+        r.note, r.submittedAt
+      ]);
+      downloadCSV('신백현중_2027_업무분장_희망원_전체취합.csv', [header, ...body]);
+    }
+
+    function exportDeptCSV() {
+      const records = cachedRecords;
+      const header = ['부서번호','부서명','1지망인원','1지망명단','2지망인원','2지망명단','3지망인원','3지망명단'];
+      const body = Object.entries(DEPT_MAP).map(([num, label]) => {
+        const w1 = records.filter(r => r.h1Dept === num).map(r => `${r.name}(${r.subject})`);
+        const w2 = records.filter(r => r.h2Dept === num).map(r => `${r.name}(${r.subject})`);
+        const w3 = records.filter(r => r.h3Dept === num).map(r => `${r.name}(${r.subject})`);
+        return [num, label, w1.length, w1.join(', '), w2.length, w2.join(', '), w3.length, w3.join(', ')];
+      });
+      downloadCSV('신백현중_2027_업무분장_부서별집계.csv', [header, ...body]);
+    }
+  </script>
+</body>
+</html>
