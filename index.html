@@ -673,4 +673,373 @@
         h3Dept: String(row['희망3_부서'] || ''),
         note: String(row['특기사항'] || ''),
         signData: String(row['서명데이터'] || ''),
-        password: String(
+        password: String(row['비밀번호'] || '')
+      };
+    }
+
+    async function fetchFromSheet() {
+      const statusEl = document.getElementById('sync-status');
+      const allowedStatusEl = document.getElementById('allowed-load-status');
+      if (statusEl) statusEl.textContent = '시트 데이터 불러오는 중...';
+      try {
+        const res = await fetch(SCRIPT_URL, { redirect: 'follow' });
+        const text = await res.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch (parseErr) {
+          throw new Error('구글 Apps Script 권한(모든 사용자) 또는 배포 상태를 확인해 주세요.');
+        }
+        if (data.status === 'error') {
+          throw new Error(data.message || '시트 데이터 조회 오류');
+        }
+        const rawRecords = Array.isArray(data) ? data : (data.records || []);
+        cachedRecords = rawRecords.map(normalizeRow);
+        cachedAllowed = Array.isArray(data.allowed) ? data.allowed : [];
+        isAllowedLoaded = true;
+        updateAllowedStatus();
+        if (statusEl) statusEl.textContent = `동기화 완료 (${new Date().toLocaleTimeString('ko-KR')})`;
+        renderAdmin();
+        return cachedRecords;
+      } catch (err) {
+        const errMsg = err.message || '시트 연결 실패';
+        if (statusEl) statusEl.textContent = `동기화 실패: ${errMsg}`;
+        if (allowedStatusEl) {
+          allowedStatusEl.classList.remove('text-gray-500');
+          allowedStatusEl.classList.add('text-red-600');
+          allowedStatusEl.textContent = `※ 연결 오류: ${errMsg}`;
+        }
+        return [];
+      }
+    }
+
+    async function loadExistingSubmission() {
+      const nameInput = document.getElementById('lookup-name');
+      const name = nameInput.value.trim();
+      const pw = document.getElementById('lookup-pw').value.trim();
+      if (!name || !pw) return alert('성명과 비밀번호를 모두 입력해 주세요.');
+
+      const btn = document.getElementById('lookup-btn');
+      btn.textContent = '조회 중...';
+      btn.disabled = true;
+
+      const list = await fetchFromSheet();
+      btn.textContent = '기존 내역 불러오기';
+      btn.disabled = false;
+
+      if (!cachedAllowed.some(t => t.name === name)) {
+        alert(`입력하신 성명('${name}')이 등록된 교원 명단과 다릅니다.\n성명을 다시 입력해 주세요.`);
+        nameInput.focus();
+        nameInput.select();
+        return;
+      }
+
+      const found = list.find(r => r.name === name && r.password === pw);
+      if (!found) return alert('일치하는 제출 내역이 없거나 비밀번호가 올바르지 않습니다.');
+      fillForm(found);
+      alert('기존 제출 내역을 불러왔습니다. 수정 후 다시 제출해 주세요.');
+    }
+
+    function fillForm(r) {
+      document.getElementById('f-name').value = r.name || '';
+      document.getElementById('sign-name-display').textContent = r.name || '';
+      document.getElementById('f-subject').value = r.subject || '';
+      document.getElementById('f-appoint').value = r.appointDate || '';
+      document.getElementById('f-career-y').value = r.careerY || '';
+      document.getElementById('f-career-m').value = r.careerM || '';
+      document.getElementById('f-age').value = r.age || '';
+      document.getElementById('c23-head').value = r.c23Head || '';
+      document.getElementById('c24-head').value = r.c24Head || '';
+      document.getElementById('c25-head').value = r.c25Head || '';
+      document.getElementById('c23-homeroom').value = r.c23Homeroom || '';
+      document.getElementById('c24-homeroom').value = r.c24Homeroom || '';
+      document.getElementById('c25-homeroom').value = r.c25Homeroom || '';
+      document.getElementById('c23-dept').value = r.c23Dept || '';
+      document.getElementById('c24-dept').value = r.c24Dept || '';
+      document.getElementById('c25-dept').value = r.c25Dept || '';
+      document.getElementById('h1-head').value = r.h1Head || '';
+      document.getElementById('h2-head').value = r.h2Head || '';
+      document.getElementById('h3-head').value = r.h3Head || '';
+      document.getElementById('h1-homeroom').value = r.h1Homeroom || '';
+      document.getElementById('h2-homeroom').value = r.h2Homeroom || '';
+      document.getElementById('h3-homeroom').value = r.h3Homeroom || '';
+      document.getElementById('h1-dept').value = r.h1Dept || '';
+      document.getElementById('h2-dept').value = r.h2Dept || '';
+      document.getElementById('h3-dept').value = r.h3Dept || '';
+      document.getElementById('f-note').value = r.note || '';
+      document.getElementById('f-password').value = r.password || '';
+
+      const dateMatch = r.submittedAt.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (dateMatch) {
+        document.getElementById('f-year').value = Number(dateMatch[1]);
+        document.getElementById('f-month').value = Number(dateMatch[2]);
+        document.getElementById('f-day').value = Number(dateMatch[3]);
+      }
+
+      clearSignature();
+      if (r.signData) {
+        const img = new Image();
+        img.onload = () => { ctx.drawImage(img, 0, 0); hasSigned = true; };
+        img.src = r.signData;
+      }
+      syncAllChoiceGroups();
+    }
+
+    // 관리자: 희망업무집계 탭 내용 전체 지우기
+    async function clearSummarySheetOnGoogle() {
+      if (!confirm("구글 스프레드시트의 '희망업무집계' 탭에 입력된 내용과 서식을 모두 지우시겠습니까?")) return;
+      const btn = document.getElementById('clear-summary-btn');
+      btn.disabled = true;
+      btn.textContent = '지우는 중...';
+
+      try {
+        const result = await postToAppsScript({ action: 'clearSummary' });
+        if (result.status === 'success' && result.action === 'clearSummary') {
+          alert("'희망업무집계' 탭의 내용이 모두 지워졌습니다.");
+        } else if (result.code === 'NAME_NOT_ALLOWED') {
+          alert("구글 Apps Script가 아직 새 버전으로 배포되지 않았습니다.\nApps Script에서 [배포 → 배포 관리 → 수정 → 새 버전 → 배포]를 먼저 진행해 주세요.");
+        } else {
+          alert(result.message || '초기화에 실패했습니다.');
+        }
+      } catch (err) {
+        alert(err.message || '요청 중 오류가 발생했습니다.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '희망업무집계 탭 내용 지우기';
+      }
+    }
+
+    // 관리자: 허용 교원 단건 추가
+    async function addSingleTeacher() {
+      const nameInput = document.getElementById('add-teacher-name');
+      const subjInput = document.getElementById('add-teacher-subject');
+      const name = nameInput.value.trim();
+      const subject = subjInput.value.trim();
+      if (!name) return alert('추가할 성명을 입력해 주세요.');
+
+      const btn = document.getElementById('add-single-btn');
+      btn.disabled = true;
+      btn.textContent = '추가 중...';
+
+      try {
+        const result = await postToAppsScript({ action: 'addAllowed', items: [{ name, subject }] });
+        if (result.status === 'success') {
+          cachedAllowed = result.allowed || [];
+          isAllowedLoaded = true;
+          updateAllowedStatus();
+          renderAdmin();
+          nameInput.value = '';
+          subjInput.value = '';
+        } else {
+          alert(result.message || '인원 추가에 실패했습니다.');
+        }
+      } catch (err) {
+        alert(err.message || '인원 추가 중 오류가 발생했습니다.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '인원 추가';
+      }
+    }
+
+    // 관리자: 허용 교원 일괄 추가
+    async function addBulkTeachers() {
+      const input = document.getElementById('bulk-teacher-names');
+      const raw = input.value.trim();
+      if (!raw) return alert('추가할 성명을 쉼표(,) 또는 줄바꿈으로 구분해 입력해 주세요.');
+
+      const items = raw.split(/[,\n]+/)
+        .map(s => s.trim())
+        .filter(Boolean)
+        .map(token => {
+          const match = token.match(/^([^(]+)\(([^)]+)\)$/);
+          return match ? { name: match[1].trim(), subject: match[2].trim() } : { name: token, subject: '' };
+        });
+
+      if (!items.length) return;
+
+      const btn = document.getElementById('add-bulk-btn');
+      btn.disabled = true;
+      btn.textContent = '등록 중...';
+
+      try {
+        const result = await postToAppsScript({ action: 'addAllowed', items });
+        if (result.status === 'success') {
+          cachedAllowed = result.allowed || [];
+          isAllowedLoaded = true;
+          updateAllowedStatus();
+          renderAdmin();
+          input.value = '';
+          alert(`${items.length}명의 명단 처리가 완료되었습니다.`);
+        } else {
+          alert(result.message || '일괄 등록에 실패했습니다.');
+        }
+      } catch (err) {
+        alert(err.message || '일괄 등록 중 오류가 발생했습니다.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '일괄 등록';
+      }
+    }
+
+    // 관리자: 허용 교원 삭제
+    async function deleteAllowedTeacher(name) {
+      if (!confirm(`'${name}' 교원을 제출 허용 명단에서 삭제하시겠습니까?`)) return;
+      try {
+        const result = await postToAppsScript({ action: 'deleteAllowed', name });
+        if (result.status === 'success') {
+          cachedAllowed = result.allowed || [];
+          isAllowedLoaded = true;
+          updateAllowedStatus();
+          renderAdmin();
+        } else {
+          alert(result.message || '삭제에 실패했습니다.');
+        }
+      } catch (err) {
+        alert(err.message || '삭제 중 오류가 발생했습니다.');
+      }
+    }
+
+    // 관리자: 제출된 희망원 내역 삭제
+    async function deleteSubmittedRecord(name, submittedAt) {
+      if (!confirm(`'${name}' 선생님의 제출된 희망원 데이터를 삭제하시겠습니까?`)) return;
+      try {
+        const result = await postToAppsScript({ action: 'deleteRecord', name, submittedAt });
+        if (result.status === 'success') {
+          cachedRecords = (result.records || []).map(normalizeRow);
+          renderAdmin();
+        } else {
+          alert(result.message || '삭제에 실패했습니다.');
+        }
+      } catch (err) {
+        alert(err.message || '제출 내역 삭제 중 오류가 발생했습니다.');
+      }
+    }
+
+    function checkAdminLogin() {
+      if (document.getElementById('admin-pw').value === ADMIN_PASSWORD) {
+        document.getElementById('admin-login-box').classList.add('hidden');
+        document.getElementById('admin-dashboard').classList.remove('hidden');
+        fetchFromSheet();
+      } else {
+        alert('비밀번호가 올바르지 않습니다.');
+      }
+    }
+
+    function renderAdmin() {
+      const records = cachedRecords;
+      const submittedNames = new Set(records.map(r => r.name));
+      document.getElementById('total-count').textContent = records.length;
+      document.getElementById('allowed-total-count').textContent = cachedAllowed.length;
+
+      const allowedContainer = document.getElementById('allowed-teachers-list');
+      if (cachedAllowed.length === 0) {
+        allowedContainer.innerHTML = '<span class="text-xs text-gray-400">등록된 교원이 없습니다. 위 입력칸에서 성명을 추가해 주세요.</span>';
+      } else {
+        const sorted = [...cachedAllowed].sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+        allowedContainer.innerHTML = sorted.map(t => {
+          const isDone = submittedNames.has(t.name);
+          return `
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs border ${isDone ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-gray-100 border-gray-300 text-gray-700'}">
+              <span class="font-semibold">${t.name}</span>${t.subject ? `<span class="text-[11px] opacity-75">(${t.subject})</span>` : ''}
+              <span class="text-[10px] px-1.5 py-0.2 rounded ${isDone ? 'bg-emerald-600 text-white' : 'bg-gray-400 text-white'}">${isDone ? '제출' : '미제출'}</span>
+              <button type="button" onclick="deleteAllowedTeacher('${t.name.replace(/'/g, "\\'")}')" class="ml-0.5 text-gray-400 hover:text-red-600 font-bold" title="명단에서 삭제">×</button>
+            </span>
+          `;
+        }).join('');
+      }
+
+      const grid = document.getElementById('dept-summary-grid');
+      grid.innerHTML = Object.entries(DEPT_MAP).map(([num, label]) => {
+        const w1 = records.filter(r => r.h1Dept === num).map(r => `${r.name}(${r.subject})`);
+        const w2 = records.filter(r => r.h2Dept === num).map(r => `${r.name}(${r.subject})`);
+        const w3 = records.filter(r => r.h3Dept === num).map(r => `${r.name}(${r.subject})`);
+        return `
+          <div class="border border-gray-200 rounded-lg p-3 bg-gray-50/60">
+            <div class="font-bold text-xs text-blue-900 mb-2 border-b pb-1">${label}</div>
+            <div class="text-[11px] space-y-1">
+              <div><span class="font-semibold text-blue-700">1지망(${w1.length}):</span> ${w1.join(', ') || '-'}</div>
+              <div><span class="font-semibold text-gray-700">2지망(${w2.length}):</span> ${w2.join(', ') || '-'}</div>
+              <div><span class="font-semibold text-gray-500">3지망(${w3.length}):</span> ${w3.join(', ') || '-'}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const deptFilter = document.getElementById('filter-dept').value;
+      const searchFilter = document.getElementById('filter-search').value.trim();
+      const filtered = records.filter(r => {
+        const matchDept = !deptFilter || r.h1Dept === deptFilter;
+        const matchText = !searchFilter || r.name.includes(searchFilter) || r.subject.includes(searchFilter);
+        return matchDept && matchText;
+      });
+
+      const tbody = document.getElementById('admin-tbody');
+      tbody.innerHTML = filtered.map((r, i) => `
+        <tr class="hover:bg-blue-50/40">
+          <td class="p-2 font-semibold">${r.name}</td>
+          <td class="p-2">${r.subject}</td>
+          <td class="p-2">${r.careerY}년 ${r.careerM}월</td>
+          <td class="p-2">만 ${r.age}세</td>
+          <td class="p-2">${[r.h1Head, r.h2Head, r.h3Head].map(v => v ? v+'부장' : '-').join(' / ')}</td>
+          <td class="p-2">${[r.h1Homeroom, r.h2Homeroom, r.h3Homeroom].map(v => v ? v+'학년' : '-').join(' / ')}</td>
+          <td class="p-2 font-medium text-blue-800">${[r.h1Dept, r.h2Dept, r.h3Dept].map(v => v ? v+'부' : '-').join(' / ')}</td>
+          <td class="p-2 max-w-[200px] truncate" title="${r.note}">${r.note || '-'}</td>
+          <td class="p-2 text-center whitespace-nowrap space-x-1">
+            <button onclick="printRecord(${i})" class="px-2 py-1 bg-gray-800 text-white rounded text-[11px]">양식인쇄</button>
+            <button onclick="deleteSubmittedRecord('${r.name.replace(/'/g, "\\'")}', '${r.submittedAt.replace(/'/g, "\\'")}')" class="px-2 py-1 bg-red-600 hover:bg-red-700 text-white rounded text-[11px]">삭제</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function printRecord(index) {
+      const deptFilter = document.getElementById('filter-dept').value;
+      const searchFilter = document.getElementById('filter-search').value.trim();
+      const filtered = cachedRecords.filter(r => {
+        const matchDept = !deptFilter || r.h1Dept === deptFilter;
+        const matchText = !searchFilter || r.name.includes(searchFilter) || r.subject.includes(searchFilter);
+        return matchDept && matchText;
+      });
+      const found = filtered[index];
+      if (!found) return;
+      fillForm(found);
+      switchTab('form');
+      setTimeout(() => window.print(), 200);
+    }
+
+    function downloadCSV(filename, rows) {
+      const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
+    function exportAllCSV() {
+      const records = cachedRecords;
+      const header = ['성명','교과','본교발령일','총경력(년)','총경력(개월)','만연령','2023부장','2024부장','2025부장','2023담임','2024담임','2025담임','2023부서','2024부서','2025부서','1희망부장','2희망부장','3희망부장','1희망담임','2희망담임','3희망담임','1희망부서','2희망부서','3희망부서','특기사항','제출일시'];
+      const body = records.map(r => [
+        r.name, r.subject, r.appointDate, r.careerY, r.careerM, r.age,
+        r.c23Head, r.c24Head, r.c25Head, r.c23Homeroom, r.c24Homeroom, r.c25Homeroom,
+        r.c23Dept, r.c24Dept, r.c25Dept, r.h1Head, r.h2Head, r.h3Head,
+        r.h1Homeroom, r.h2Homeroom, r.h3Homeroom, r.h1Dept, r.h2Dept, r.h3Dept,
+        r.note, r.submittedAt
+      ]);
+      downloadCSV('신백현중_2027_업무분장_희망원_전체취합.csv', [header, ...body]);
+    }
+
+    function exportDeptCSV() {
+      const records = cachedRecords;
+      const header = ['부서번호','부서명','1지망인원','1지망명단','2지망인원','2지망명단','3지망인원','3지망명단'];
+      const body = Object.entries(DEPT_MAP).map(([num, label]) => {
+        const w1 = records.filter(r => r.h1Dept === num).map(r => `${r.name}(${r.subject})`);
+        const w2 = records.filter(r => r.h2Dept === num).map(r => `${r.name}(${r.subject})`);
+        const w3 = records.filter(r => r.h3Dept === num).map(r => `${r.name}(${r.subject})`);
+        return [num, label, w1.length, w1.join(', '), w2.length, w2.join(', '), w3.length, w3.join(', ')];
+      });
+      downloadCSV('신백현중_2027_업무분장_부서별집계.csv', [header, ...body]);
+    }
+  </script>
+</body>
+</html>
