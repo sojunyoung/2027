@@ -200,15 +200,15 @@
           <tbody>
             <tr>
               <th>보직교사</th>
-              <td class="text-center">(<select id="h1-head" class="inline-input w-12"><option value="">-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>)부장</td>
-              <td class="text-center">(<select id="h2-head" class="inline-input w-12"><option value="">-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>)부장</td>
-              <td class="text-center">(<select id="h3-head" class="inline-input w-12"><option value="">-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>)부장</td>
+              <td class="text-center">(<select id="h1-head" required class="inline-input w-12 font-semibold"><option value="">-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>)부장</td>
+              <td class="text-center">(<select id="h2-head" required class="inline-input w-12 font-semibold"><option value="">-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>)부장</td>
+              <td class="text-center">(<select id="h3-head" required class="inline-input w-12 font-semibold"><option value="">-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>)부장</td>
             </tr>
             <tr>
-              <th>담임교사<br><span class="text-[10px] font-normal text-gray-500">※교과별 사전 협의 필요</span></th>
-              <td class="text-center">(<select id="h1-homeroom" class="inline-input w-12"><option value="">-</option><option>1</option><option>2</option><option>3</option></select>)학년</td>
-              <td class="text-center">(<select id="h2-homeroom" class="inline-input w-12"><option value="">-</option><option>1</option><option>2</option><option>3</option></select>)학년</td>
-              <td class="text-center">(<select id="h3-homeroom" class="inline-input w-12"><option value="">-</option><option>1</option><option>2</option><option>3</option></select>)학년</td>
+              <th>담임교사</th>
+              <td class="text-center">(<select id="h1-homeroom" required class="inline-input w-12 font-semibold"><option value="">-</option><option>1</option><option>2</option><option>3</option></select>)학년</td>
+              <td class="text-center">(<select id="h2-homeroom" required class="inline-input w-12 font-semibold"><option value="">-</option><option>1</option><option>2</option><option>3</option></select>)학년</td>
+              <td class="text-center">(<select id="h3-homeroom" required class="inline-input w-12 font-semibold"><option value="">-</option><option>1</option><option>2</option><option>3</option></select>)학년</td>
             </tr>
             <tr>
               <th>희망 부서</th>
@@ -571,9 +571,33 @@
         return;
       }
 
-      const heads = [document.getElementById('h1-head').value, document.getElementById('h2-head').value, document.getElementById('h3-head').value];
-      const homerooms = [document.getElementById('h1-homeroom').value, document.getElementById('h2-homeroom').value, document.getElementById('h3-homeroom').value];
-      const depts = [document.getElementById('h1-dept').value, document.getElementById('h2-dept').value, document.getElementById('h3-dept').value];
+      const headIds = ['h1-head', 'h2-head', 'h3-head'];
+      const homeroomIds = ['h1-homeroom', 'h2-homeroom', 'h3-homeroom'];
+      const deptIds = ['h1-dept', 'h2-dept', 'h3-dept'];
+
+      const heads = headIds.map(id => document.getElementById(id).value);
+      const homerooms = homeroomIds.map(id => document.getElementById(id).value);
+      const depts = deptIds.map(id => document.getElementById(id).value);
+
+      // 필수 입력 확인 (보직교사, 담임교사, 희망 부서 1·2·3희망 모두)
+      const emptyHeadIdx = heads.findIndex(v => v === '');
+      if (emptyHeadIdx !== -1) {
+        alert(`보직교사 제${emptyHeadIdx + 1}희망을 선택해 주세요.`);
+        document.getElementById(headIds[emptyHeadIdx]).focus();
+        return;
+      }
+      const emptyHomeroomIdx = homerooms.findIndex(v => v === '');
+      if (emptyHomeroomIdx !== -1) {
+        alert(`담임교사 제${emptyHomeroomIdx + 1}희망을 선택해 주세요.`);
+        document.getElementById(homeroomIds[emptyHomeroomIdx]).focus();
+        return;
+      }
+      const emptyDeptIdx = depts.findIndex(v => v === '');
+      if (emptyDeptIdx !== -1) {
+        alert(`희망 부서 제${emptyDeptIdx + 1}희망을 선택해 주세요.`);
+        document.getElementById(deptIds[emptyDeptIdx]).focus();
+        return;
+      }
 
       if (hasDuplicate(heads)) return alert('보직교사 1·2·3희망이 중복되지 않도록 선택해 주세요.');
       if (hasDuplicate(homerooms)) return alert('담임교사 1·2·3희망이 중복되지 않도록 선택해 주세요.');
