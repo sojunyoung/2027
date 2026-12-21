@@ -157,9 +157,9 @@
             </tr>
             <tr>
               <th style="width:25%;">구분</th>
-              <th style="width:25%;">2023학년도</th>
               <th style="width:25%;">2024학년도</th>
               <th style="width:25%;">2025학년도</th>
+              <th style="width:25%;">2026학년도</th>
             </tr>
           </thead>
           <tbody>
@@ -1044,7 +1044,7 @@
 
     function exportAllCSV() {
       const records = cachedRecords;
-      const header = ['성명','교과','본교발령일','총경력(년)','총경력(개월)','만연령','2023부장','2024부장','2025부장','2023담임','2024담임','2025담임','2023부서','2024부서','2025부서','1희망부장','2희망부장','3희망부장','1희망담임','2희망담임','3희망담임','1희망부서','2희망부서','3희망부서','특기사항','제출일시'];
+      const header = ['성명','교과','본교발령일','총경력(년)','총경력(개월)','만연령','2024부장','2025부장','2026부장','2024담임','2025담임','2026담임','2024부서','2025부서','2026부서','1희망부장','2희망부장','3희망부장','1희망담임','2희망담임','3희망담임','1희망부서','2희망부서','3희망부서','특기사항','제출일시'];
       const body = records.map(r => [
         r.name, r.subject, r.appointDate, r.careerY, r.careerM, r.age,
         r.c23Head, r.c24Head, r.c25Head, r.c23Homeroom, r.c24Homeroom, r.c25Homeroom,
