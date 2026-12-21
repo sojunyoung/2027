@@ -30,11 +30,21 @@
     }
     .inline-input:focus { border-bottom-color: #2563eb; background: #eff6ff; }
     select option:disabled { color: #cbd5e1; background-color: #f1f5f9; }
+    .print-only { display: none; }
     @media print {
       body { background: #fff !important; }
       .no-print { display: none !important; }
+      .print-only { display: block !important; }
       .print-area { box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important; width: 100% !important; max-width: 100% !important; }
       .inline-input { border-bottom: none !important; background: transparent !important; }
+      #f-note-print {
+        white-space: pre-wrap !important;
+        word-break: break-word !important;
+        overflow-wrap: break-word !important;
+        overflow: visible !important;
+        height: auto !important;
+        min-height: 4.5rem;
+      }
     }
   </style>
 </head>
@@ -228,7 +238,8 @@
       <!-- 특기사항 -->
       <div class="mb-6">
         <label for="f-note" class="block text-sm font-semibold mb-1.5">※ 특별히 반영해야 할 사항이 있다면 적어주셔요.</label>
-        <textarea id="f-note" rows="3" class="w-full border border-gray-800 p-2.5 text-sm focus:outline-none focus:bg-blue-50/30" placeholder="육아시간, 대학원 수강, 건강상 사유, 교과 협의 내용 등 반영이 필요한 사항을 자유롭게 기재해 주세요."></textarea>
+        <textarea id="f-note" rows="3" oninput="syncNotePrint()" class="w-full border border-gray-800 p-2.5 text-sm focus:outline-none focus:bg-blue-50/30 no-print" placeholder="육아시간, 대학원 수강, 건강상 사유, 교과 협의 내용 등 반영이 필요한 사항을 자유롭게 기재해 주세요."></textarea>
+        <div id="f-note-print" class="print-only w-full border border-gray-800 p-2.5 text-sm leading-relaxed"></div>
       </div>
 
       <!-- 하단 서약 및 서명 -->
@@ -402,8 +413,17 @@
     let isAllowedLoaded = false;
 
     window.addEventListener('DOMContentLoaded', () => {
+      syncNotePrint();
       fetchFromSheet();
     });
+
+    function syncNotePrint() {
+      const noteEl = document.getElementById('f-note');
+      const notePrintEl = document.getElementById('f-note-print');
+      if (noteEl && notePrintEl) {
+        notePrintEl.textContent = noteEl.value || '';
+      }
+    }
 
     async function postToAppsScript(payload) {
       const res = await fetch(SCRIPT_URL, {
@@ -793,6 +813,7 @@
       document.getElementById('h2-dept').value = r.h2Dept || '';
       document.getElementById('h3-dept').value = r.h3Dept || '';
       document.getElementById('f-note').value = r.note || '';
+      syncNotePrint();
       document.getElementById('f-password').value = r.password || '';
 
       const dateMatch = r.submittedAt.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
@@ -1029,6 +1050,7 @@
       const found = filtered[index];
       if (!found) return;
       fillForm(found);
+      syncNotePrint();
       switchTab('form');
       setTimeout(() => window.print(), 200);
     }
